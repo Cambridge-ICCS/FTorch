@@ -42,7 +42,7 @@ permissions: {}
 # Workflow run - one or more jobs that can run sequentially or in parallel
 jobs:
   test-suite:
-    name: gfortran ${{ matrix.gcc_version }}, ${{ matrix.std }}
+    name: gfortran ${{ matrix.gcc_version }}, ${{ matrix.std }}, ${{ matrix.build_system }}
     # The type of runner that the job will run on
     # ubuntu-26.04's OpenMPI Fortran modules are built with gfortran-16;
     # gfortran 11-14 cannot read them, so run those jobs on ubuntu-24.04
