@@ -107,7 +107,7 @@ jobs:
           sudo apt install -y openmpi-bin openmpi-common libopenmpi-dev
 
       - name: Install pFUnit
-        if: ${{ matrix.build_system == cmake }}
+        if: ${{ matrix.build_system == 'cmake' }}
         run: |
           # TODO: Avoid version pinning (needed because version appears in install path)
           git clone -b v4.12.0 https://github.com/Goddard-Fortran-Ecosystem/pFUnit.git
@@ -119,7 +119,7 @@ jobs:
           make -j 4 install
 
       - name: Build FTorch with CMake
-        if: ${{ matrix.build_system == cmake }}
+        if: ${{ matrix.build_system == 'cmake' }}
         env:
           FORTRAN_STANDARD: ${{ matrix.std }}
         run: |
@@ -149,7 +149,7 @@ jobs:
           cmake --install .
 
       - name: Build FTorch with fpm
-        if: ${{ matrix.build_system == fpm }}
+        if: ${{ matrix.build_system == 'fpm' }}
         env:
           FORTRAN_STANDARD: ${{ matrix.std }}
         run: |
@@ -215,7 +215,7 @@ jobs:
           fi
 
       - name: Run Fortran unit tests
-        if: ${{ matrix.build_system == cmake }}
+        if: ${{ matrix.build_system == 'cmake' }}
         run: |
           . ftorch/bin/activate
           # Workaround for PyTorch 2.15 which bundles its own libgfortran:
@@ -224,13 +224,13 @@ jobs:
           ctest --verbose --tests-regex unit
 
       - name: Run Python unit tests
-        if: ${{ matrix.build_system == cmake }}
+        if: ${{ matrix.build_system == 'cmake' }}
         run: |
           . ftorch/bin/activate
           pytest --verbose test/ftorch_utils
 
       - name: Run integration tests
-        if: ${{ matrix.build_system == cmake }}
+        if: ${{ matrix.build_system == 'cmake' }}
         run: |
           . ftorch/bin/activate
           # Workaround for PyTorch 2.15 which bundles its own libgfortran:
@@ -240,7 +240,7 @@ jobs:
 
         # Check that we can successfully build and run an example outside the main FTorch build process
       - name: Standalone Tensor example with CMake
-        if: ${{ matrix.build_system == cmake }}
+        if: ${{ matrix.build_system == 'cmake' }}
         env:
           FORTRAN_STANDARD: ${{ matrix.std }}
         run: |
@@ -261,7 +261,7 @@ jobs:
           ctest -V
 
       - name: Standalone Tensor example with fpm
-        if: ${{ matrix.build_system == fpm }}
+        if: ${{ matrix.build_system == 'fpm' }}
         env:
           FORTRAN_STANDARD: ${{ matrix.std }}
         run: |
