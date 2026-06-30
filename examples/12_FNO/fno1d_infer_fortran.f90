@@ -24,8 +24,8 @@ program inference
   character(len=128), dimension(:), allocatable :: args
 
   ! Set up Fortran data structures
-  real(wp), allocatable, dimension(:,:,:) :: in_data
-  real(wp), allocatable, dimension(:,:,:) :: out_data
+  real(wp), allocatable, dimension(:,:,:), target:: in_data
+  real(wp), allocatable, dimension(:,:,:), target:: out_data
   real(wp), allocatable :: x_vals(:), true_sine(:), error(:)
   real(wp), parameter :: tol_sum = 0.2
   real(wp) :: total_error
