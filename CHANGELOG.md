@@ -7,7 +7,86 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 For specific details see the [FTorch online documentation](https://cambridge-iccs.github.io/FTorch/page/developer.html#versioning-and-changelog).
 
-## [Unreleased](https://github.com/Cambridge-ICCS/FTorch/compare/v1.1.0...HEAD)
+## [Unreleased](https://github.com/Cambridge-ICCS/FTorch/compare/v2.0.0...HEAD)
+
+### Added
+
+- Added CI test suite workflows using the Nvidia compiler (both CPU and CUDA)
+  in [#648](https://github.com/Cambridge-ICCS/FTorch/pull/648)
+- Added automated link checking of the online documentation using
+  [lychee](https://lychee.cli.rs/) in
+  [#649](https://github.com/Cambridge-ICCS/FTorch/pull/649)
+- Reverted changes to `src/` from
+  [#648](https://github.com/Cambridge-ICCS/FTorch/pull/648) and temporarily
+  disabled Nvidia CI workflows in
+  [#652](https://github.com/Cambridge-ICCS/FTorch/pull/652)
+- Added LFortran CI workflow in
+  [#601](https://github.com/Cambridge-ICCS/FTorch/pull/601)
+
+### Changed
+
+### Removed
+
+### Fixed
+
+### Patch Releases
+
+
+## [2.0.0](https://github.com/Cambridge-ICCS/FTorch/releases/tag/v2.0.0) - 2026-10-12
+
+[GitHub diff with v1.2.0](https://github.com/Cambridge-ICCS/FTorch/compare/v1.2.0...v2.0.0)
+
+### Added
+
+- Added custom operators `.allclose.` and `.isclose.` for cleaner comparison syntax in tests
+  in [#606](https://github.com/Cambridge-ICCS/FTorch/issues/606)
+- Added a CONTRIBUTING.md to the repository, including policy on use of generative AI,
+  and a CODE_OF_CONDUCT.md in [#636](https://github.com/Cambridge-ICCS/FTorch/pull/636)
+- Introduced torch_tensor_from_array_legacy interface preserving the old layout-required
+  signature of torch_tensor_from_array (deprecated) in
+  [#604](https://github.com/Cambridge-ICCS/FTorch/pull/604)
+- Added a PyTorch, libtorch, and FTorch API equivalents reference page in [#635](https://github.com/Cambridge-ICCS/FTorch/pull/635).
+
+### Changed
+
+- Refactored the FTorch API to explicitly take Fortran types instead of C types and
+  remove the `ftorch_int` internal type in
+  [#628](https://github.com/Cambridge-ICCS/FTorch/pull/628)
+- Dropped `get_` from the `torch_tensor` type-bound methods `get_rank`, `get_shape` etc.
+  to match the Torch API, in [#634](https://github.com/Cambridge-ICCS/FTorch/pull/634).
+  This is a breaking change.
+- Refactored torch_tensor_from_array with `layout` replaced by optional `permute_dims` argument
+  matching the semantics of `torch.permute()` permuting the tensor shape and strides
+  in [#604](https://github.com/Cambridge-ICCS/FTorch/pull/604).
+  This is a breaking change.
+  Tests and examples are added and updated accordingly.
+- Raised the minimum required C++ standard from C++17 to C++20, as required
+  by latest PyTorch versions (2.14) in [#625](https://github.com/Cambridge-ICCS/FTorch/pull/625)
+- Dropped gfortran versions 9 and 10 from CI testing and added versions 14 and 15,
+  since GCC < 11 cannot satisfy the C++20 requirement of recent PyTorch in
+  [#631](https://github.com/Cambridge-ICCS/FTorch/pull/631)
+- Guidance around OpenMP on MacOS and building updated (along with MacOS workflow) in
+  [#618](https://github.com/Cambridge-ICCS/FTorch/pull/618)
+- Fortitude linting bumped to latest version (0.9.2) in
+  [632](https://github.com/Cambridge-ICCS/FTorch/pull/632)
+
+### Removed
+
+- Removed the `ftorch_int` internal type in [#628](https://github.com/Cambridge-ICCS/FTorch/pull/628)
+- Dropped `assert_isclose` and `assert_allclose` legacy versions of `isclose`
+  and `allclose` in [#621](https://github.com/Cambridge-ICCS/FTorch/pull/621)
+
+### Fixed
+
+- Fixed internal argument order when calling the AdamW optimizer from C in
+  [#628](https://github.com/Cambridge-ICCS/FTorch/pull/628)
+
+### Patch Releases
+
+
+## [1.2.0](https://github.com/Cambridge-ICCS/FTorch/releases/tag/v1.2.0) - 2026-07-21
+
+[GitHub diff with v1.1.0](https://github.com/Cambridge-ICCS/FTorch/compare/v1.1.0...v1.2.0)
 
 ### Added
 
@@ -15,10 +94,18 @@ For specific details see the [FTorch online documentation](https://cambridge-icc
   [#555](https://github.com/Cambridge-ICCS/FTorch/pull/555)
 - Added a worked example for training in Fortran in
   [#581](https://github.com/Cambridge-ICCS/FTorch/pull/581)
+- Implemented `torch_model_save` in
+  [#587](https://github.com/Cambridge-ICCS/FTorch/pull/587)
 - Ability to build only integration or unit tests as desired using CMake options in
   [#584](https://github.com/Cambridge-ICCS/FTorch/pull/584)
+- MSE loss function implemented in
+  [#591](https://github.com/Cambridge-ICCS/FTorch/pull/591)
+- Cross entropy loss function implemented in
+  [#593](https://github.com/Cambridge-ICCS/FTorch/pull/593)
 - Added Flang CI workflow in
   [#595](https://github.com/Cambridge-ICCS/FTorch/pull/595)
+- Added check for consistent device indices when applying overloaded operators in
+  [#614](https://github.com/Cambridge-ICCS/FTorch/pull/614)
 
 
 ### Changed
@@ -170,3 +257,6 @@ For specific details see the [FTorch online documentation](https://cambridge-icc
 - Documentation:
   - README.md and associated files in repository
   - Online API and comprehensive docs build using [FORD](https://forddocs.readthedocs.io/)
+
+### Added
+- Implemented L1 loss function in [#646](https://github.com/Cambridge-ICCS/FTorch/pull/646)

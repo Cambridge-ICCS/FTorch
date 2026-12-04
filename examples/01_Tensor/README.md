@@ -10,7 +10,11 @@ type is designed to have a similar API to PyTorch's `torch.Tensor` class.
 ## Description
 
 A Fortran file `tensor_manipulation.f90` is provided that demonstrates handling
-of the `torch_tensor` derived type.
+of the `torch_tensor` derived type, including:
+
+* creating tensors from ones and from Fortran arrays;
+* interrogating tensor shape, stride, and rank;
+* performing arithmetic with overloaded operators and taking the mean.
 
 ## Dependencies
 

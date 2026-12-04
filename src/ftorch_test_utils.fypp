@@ -35,16 +35,17 @@ module ftorch_test_utils
     #:endfor
   end interface
 
-  interface assert_isclose
+  ! Custom operator interfaces
+  interface operator (.isclose.)
     #:for PREC in PRECISIONS
-    module procedure assert_isclose_${PREC}$
+    module procedure isclose_operator_${PREC}$
     #:endfor
   end interface
 
-  interface assert_allclose
+  interface operator (.allclose.)
     #:for PREC in PRECISIONS
     #:for RANK in RANKS
-    module procedure assert_allclose_${PREC}$_${RANK}$d
+    module procedure allclose_operator_${PREC}$_${RANK}$d
     #:endfor
     #:endfor
   end interface
@@ -61,9 +62,9 @@ module ftorch_test_utils
       character(len=15) :: report
 
       if (test_pass) then
-        report = char(27)//'[32m'//'PASSED'//char(27)//'[0m'
+        report = char(27)//"[32m"//"PASSED"//char(27)//"[0m"
       else
-        report = char(27)//'[31m'//'FAILED'//char(27)//'[0m'
+        report = char(27)//"[31m"//"FAILED"//char(27)//"[0m"
       end if
       write(*, '(A, " :: [", A, "] ", A)') report, trim(test_name), trim(message)
     end subroutine test_print
@@ -75,8 +76,10 @@ module ftorch_test_utils
       character(len=*), intent(in) :: test_name                      !! Name of the test being run
       ${f_type(PREC)}$(kind=${PREC}$), intent(in) :: got             !! The value to be tested
       ${f_type(PREC)}$(kind=${PREC}$), intent(in) :: expect          !! The expected value
-      ${f_type(PREC)}$(kind=${PREC}$), intent(in), optional :: rtol  !! Optional relative tolerance (defaults to 1e-5)
-      logical, intent(in), optional :: print_result                  !! Optionally print test result to screen (defaults to .true.)
+      ${f_type(PREC)}$(kind=${PREC}$), intent(in), optional :: rtol
+          !! Optional relative tolerance (defaults to 1e-5)
+      logical, intent(in), optional :: print_result
+          !! Optionally print test result to screen (defaults to .true.)
 
       logical :: test_pass  !! Did the comparison pass?
 
@@ -86,7 +89,7 @@ module ftorch_test_utils
       logical :: print_result_value
 
       if (.not. present(rtol)) then
-        rtol_value = 1e-5
+        rtol_value = 1.0e-5_${PREC}$
       else
         rtol_value = rtol
       end if
@@ -113,11 +116,16 @@ module ftorch_test_utils
     !> Determines whether two ${PREC}$-valued ${RANK}$D arrays coincide to a given relative tolerance
     function allclose_${PREC}$_${RANK}$d(got, expect, test_name, rtol, print_result) result(test_pass)
 
-      character(len=*), intent(in) :: test_name                                             !! Name of the test being run
-      ${f_type(PREC)}$(kind=${PREC}$), intent(in), dimension${ranksuffix(RANK)}$ :: got     !! The array of values to be tested
-      ${f_type(PREC)}$(kind=${PREC}$), intent(in), dimension${ranksuffix(RANK)}$ :: expect  !! The array of expected values
-      ${f_type(PREC)}$(kind=${PREC}$), intent(in), optional :: rtol                         !! Optional relative tolerance (defaults to 1e-5)
-      logical, intent(in), optional :: print_result                                         !! Optionally print test result to screen (defaults to .true.)
+      character(len=*), intent(in) :: test_name
+          !! Name of the test being run
+      ${f_type(PREC)}$(kind=${PREC}$), intent(in), dimension${ranksuffix(RANK)}$ :: got
+          !! The array of values to be tested
+      ${f_type(PREC)}$(kind=${PREC}$), intent(in), dimension${ranksuffix(RANK)}$ :: expect
+          !! The array of expected values
+      ${f_type(PREC)}$(kind=${PREC}$), intent(in), optional :: rtol
+          !! Optional relative tolerance (defaults to 1e-5)
+      logical, intent(in), optional :: print_result
+          !! Optionally print test result to screen (defaults to .true.)
 
       logical :: test_pass  !! Did the comparison pass?
 
@@ -128,7 +136,7 @@ module ftorch_test_utils
       logical :: print_result_value
 
       if (.not. present(rtol)) then
-        rtol_value = 1.0e-5
+        rtol_value = 1.0e-5_${PREC}$
       else
         rtol_value = rtol
       end if
@@ -151,7 +159,7 @@ module ftorch_test_utils
         end if
       else if (print_result_value) then
         call test_print(test_name, "Arrays have mismatching shapes.", test_pass)
-      endif
+      end if
 
     end function allclose_${PREC}$_${RANK}$d
 
@@ -159,49 +167,35 @@ module ftorch_test_utils
     #:endfor
 
     #:for PREC in PRECISIONS
-    !| Alias for isclose_${PREC}$
-    !
-    !  This version is deprecated and is only included for backwards compatibility. It will be
-    !  removed in FTorch version 2.0.
-    function assert_isclose_${PREC}$(got, expect, test_name, rtol, print_result) result(test_pass)
+    !> Custom operator for isclose comparison of two ${PREC}$ values
+    !! Uses default relative tolerance of 1e-5 and does not print results
+    function isclose_operator_${PREC}$(got, expect) result(test_pass)
 
-      character(len=*), intent(in) :: test_name                      !! Name of the test being run
-      ${f_type(PREC)}$(kind=${PREC}$), intent(in) :: got             !! The value to be tested
-      ${f_type(PREC)}$(kind=${PREC}$), intent(in) :: expect          !! The expected value
-      ${f_type(PREC)}$(kind=${PREC}$), intent(in), optional :: rtol  !! Optional relative tolerance (defaults to 1e-5)
-      logical, intent(in), optional :: print_result                  !! Optionally print test result to screen (defaults to .true.)
+      ${f_type(PREC)}$(kind=${PREC}$), intent(in) :: got      !! The value to be tested
+      ${f_type(PREC)}$(kind=${PREC}$), intent(in) :: expect   !! The expected value
 
-      logical :: test_pass  !! Did the assertion pass?
+      logical :: test_pass  !! Did the comparison pass?
 
-      write(*,*) "Warning: assert_isclose is deprecated and will be removed in FTorch version 2.0. Please use isclose instead."
+      test_pass = isclose_${PREC}$(got, expect, "unused", 1.0e-05_${PREC}$, .false.)
 
-      test_pass = isclose_${PREC}$(got, expect, test_name, rtol, print_result)
-
-    end function assert_isclose_${PREC}$
+    end function isclose_operator_${PREC}$
 
     #:endfor
 
     #:for PREC in PRECISIONS
     #:for RANK in RANKS
-    !| Alias for allclose_${PREC}$_${RANK}$d
-    !
-    !  This version is deprecated and is only included for backwards compatibility. It will be
-    !  removed in FTorch version 2.0.
-    function assert_allclose_${PREC}$_${RANK}$d(got, expect, test_name, rtol, print_result) result(test_pass)
+    !> Custom operator for allclose comparison of two ${PREC}$-valued ${RANK}$D arrays
+    !! Uses default relative tolerance of 1e-5 and does not print results
+    function allclose_operator_${PREC}$_${RANK}$d(got, expect) result(test_pass)
 
-      character(len=*), intent(in) :: test_name                                             !! Name of the test being run
       ${f_type(PREC)}$(kind=${PREC}$), intent(in), dimension${ranksuffix(RANK)}$ :: got     !! The array of values to be tested
       ${f_type(PREC)}$(kind=${PREC}$), intent(in), dimension${ranksuffix(RANK)}$ :: expect  !! The array of expected values
-      ${f_type(PREC)}$(kind=${PREC}$), intent(in), optional :: rtol                         !! Optional relative tolerance (defaults to 1e-5)
-      logical, intent(in), optional :: print_result                                         !! Optionally print test result to screen (defaults to .true.)
 
-      logical :: test_pass  !! Did the assertion pass?
+      logical :: test_pass  !! Did the comparison pass?
 
-      write(*,*) "Warning: assert_allclose is deprecated and will be removed in FTorch version 2.0. Please use allclose instead."
+      test_pass = allclose_${PREC}$_${RANK}$d(got, expect, "unused", 1.0e-05_${PREC}$, .false.)
 
-      test_pass = allclose_${PREC}$_${RANK}$d(got, expect, test_name, rtol, print_result)
-
-    end function assert_allclose_${PREC}$_${RANK}$d
+    end function allclose_operator_${PREC}$_${RANK}$d
 
     #:endfor
     #:endfor

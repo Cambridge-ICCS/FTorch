@@ -1,6 +1,6 @@
 title: Tensor API
 author: Joe Wallwork
-date: Last Updated: October 2025
+date: Last Updated: September 2026
 
 ## Tensor API Documentation
 
@@ -47,16 +47,30 @@ We provide several subroutines for constructing
   be pointed to even when operations are applied to the tensor, so this
   subroutine can be used 'in advance' to set up an array for outputting data.
   [[ftorch_tensor(module):torch_tensor_from_array(interface)]] may be called
-  with or without the `layout` argument - an array which specifies the order in
-  which indices should be looped over. The default `layout` is `[1,2,...,n]`
-  implies that data will be read into the same indices by Torch. (See the
-  [transposing user guide page](|page|/usage/transposing.html) for more details.
+  with or without an optional `permute_dims` argument, which appears after
+  `device_type` and specifies a permutation of the dimensions to be applied to
+  the Fortran data in the resulting tensor. It matches the semantics of
+  PyTorch's [`torch.permute()`](https://docs.pytorch.org/docs/stable/generated/torch.permute.html)
+  but indexing from 1: element `i` indicates which dimension of the Fortran array
+  appears as dimension `i` on the Torch tensor.
+  The default (no `permute_dims` argument) leaves the dimensions in their natural order
+  (see the [transposing data user guide page](|page|/usage/transposing.html) and
+  [tensor permutation worked example](https://github.com/Cambridge-ICCS/FTorch/tree/main/examples/12_Permutation)
+  for more details).
 
 It is *compulsory* to call one of the constructors before interacting with it in
 any of the ways described in the following. Each of the constructors sets the
 pointer attribute of the [[ftorch_tensor(module):torch_tensor(type)]]; without
 this being set, most of the other operations are meaningless.
 
+@note
+For all constructors, shape and stride arguments are passed as arrays of 64-bit
+integers (kind `int64` from the `iso_fortran_env` intrinsic module).
+This matches how Torch represents sizes internally.
+Dimension counts (`ndims`), `device_index`, and `permute_dims` use default (32-bit)
+integers allowing literals such as `permute_dims=[2, 1]` to be passed directly.
+If in doubt check the API documentation for types.
+@endnote
 
 #### Interrogation
 
@@ -67,6 +81,8 @@ We provide several subroutines for interrogating
   rank (i.e., dimensionality) of the tensor.
 * [[ftorch_tensor(module):torch_tensor_get_shape(function)]] which determines
   the shape (i.e., extent in each dimension) of the tensor.
+* [[ftorch_tensor(module):torch_tensor_get_stride(function)]] which determines
+  the strides between consecutive entries in each dimension of the tensor.
 * [[ftorch_tensor(module):torch_tensor_get_dtype(function)]] which determines
   the data type of the tensor in terms of the enums `torch_kInt8`,
   `torch_kFloat32`, etc.
@@ -78,11 +94,19 @@ We provide several subroutines for interrogating
   For a CPU device, this index should be set to `-1` (the default).
   For GPU devices, the index should be non-negative (defaulting to `0`).
 
+@note
+[[ftorch_tensor(module):torch_tensor_get_shape(function)]] and
+[[ftorch_tensor(module):torch_tensor_get_stride(function)]] return freshly
+allocated `int64` Fortran arrays with a copy of the shape or strides at
+the time of the call. This array remains valid even if the tensor is subsequently
+deleted, but it will not reflect any later changes to the shape of the tensor.
+@endnote
+
 Procedures for interrogation are implemented as methods as well as stand-alone
-procedures. For example, `tensor%get_rank` can be used in place of
+procedures. For example, `tensor%rank` can be used in place of
 [[ftorch_tensor(module):torch_tensor_get_rank(function)]], omitting the first
 argument (which would be the tensor itself). The naming pattern is similar for
-the other methods (simply drop the preceding `torch_tensor_`).
+the other methods (simply drop the preceding `torch_tensor_get_`).
 
 
 #### Deallocation
@@ -102,7 +126,7 @@ this is not considered to be an issue, in the same way that in Fortran it
 doesn't matter if allocated arrays aren't deallocated at the end of the program.
 Note that if you are building FTorch with gfortran and the 2008 standard then
 you may see a warning related to finalizers - see the
-[common warnings entry](|page|/usage/troubleshooting.html#finalizer-with-fortran-2008)
+[common warnings entry](|page|/usage/troubleshooting.html#structure-constructor-finalizer-with-fortran-2008)
 for more information.
 
 See the [Fortran-lang page on object-oriented Fortran](https://fortran-lang.org/learn/oop_features_in_fortran/object_based_programming_techniques/#finalization-and-conclusions)

@@ -17,7 +17,7 @@ the library. In this case the build process is the same as for a Linux environme
 Building in Windows itself can be done using Visual Studio and the Intel Fortran
 resources. The following additional dependencies are also required:
 
-* [Visual Studio](https://visualstudio.microsoft.com/) ensuring C++ tools are selected and installed.
+* [Visual Studio](https://visualstudio.microsoft.com/) ensuring C++ tools are selected and installed (this includes Ninja via the "C++ CMake tools for Windows" component).
 * [Intel OneAPI Basetoolkit](https://www.intel.com/content/www/us/en/developer/tools/oneapi/base-toolkit-download.html)
 * [Intel OneAPI HPC toolkit](https://www.intel.com/content/www/us/en/developer/tools/oneapi/hpc-toolkit.html) ensuring that the Intel Fortran compiler and VS integration is selected.
 
@@ -41,11 +41,11 @@ call "C:\Program Files (x86)\Intel\oneAPI\setvars.bat"
 ```
 
 FTorch can then be built according to the [regular CMake instructions](|page|/installation/general.html),
-with the addition of `-G "NMake Makefiles"`.
+with the addition of `-G "Ninja"`.
 
 So the basic command to build (with either PowerShell or `cmd`) becomes:
 ```pwsh
-cmake -G "NMake Makefiles" -DCMAKE_PREFIX_PATH="C:\Users\<path-to-libtorch-download>\libtorch" -DCMAKE_BUILD_TYPE=Release ..
+cmake -G "Ninja" -DCMAKE_PREFIX_PATH="C:\Users\<path-to-libtorch-download>\libtorch" -DCMAKE_BUILD_TYPE=Release ..
 cmake --build .
 cmake --install .
 ```
@@ -79,7 +79,7 @@ $Torch_DIR = (pip show torch | Select-String -Pattern "^Location" | ForEach-Obje
 # (Update CMAKE_PREFIX_PATH depending on location of ftorch venv)
 cmake `
   -Bbuild `
-  -G "NMake Makefiles" `
+  -G "Ninja" `
   -DPython_EXECUTABLE="$PYTHON_EXECUTABLE" `
   -DCMAKE_Fortran_FLAGS="/fpscomp:logicals" `
   -DCMAKE_CXX_FLAGS="/D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH" `
@@ -152,7 +152,7 @@ for /f "tokens=2*" %%i in ('pip show torch ^| findstr /R "^Location"') do set to
 
 rem Run CMake to generate build scripts
 rem (Update CMAKE_PREFIX_PATH depending on location of ftorch venv)
-cmake -Bbuild -G "NMake Makefiles" -DCMAKE_Fortran_FLAGS="/fpscomp:logicals" ^
+cmake -Bbuild -G "Ninja" -DCMAKE_Fortran_FLAGS="/fpscomp:logicals" ^
  -DCMAKE_PREFIX_PATH="%torch_path%" ^
  -DCMAKE_BUILD_TYPE=Release ^
  -DCMAKE_BUILD_TESTS=True ^
@@ -207,7 +207,8 @@ macOS system libraries.
 Apple does not provide a Fortran compiler so users will need to install one.
 We recommend GNU's `gfortran` which comes with GCC.
 
-Users will additionally need to install OpenMP (and, for some examples, Open-MPI).
+Users will additionally need to install OpenMP to run tests with pFUnit and, for some
+examples, Open-MPI.
 This can be done e.g. using the [homebrew package manager](https://brew.sh/) with:
 ```
 brew install gcc openmpi libomp
@@ -215,15 +216,11 @@ brew install gcc openmpi libomp
 
 #### Building
 
-MacOS requires explicit linking to the C++ standard library and OpenMP support via
-`libomp`. This can be done through C and C++ flags at compilation time:
-  - `-Xpreprocessor -fopenmp` which tells clang to use OpenMP, with `-Xpreprocessor`
-    passing the flag to the preprocessor,
-  - `-I<path/to/libomp>/include` to find OpenMP headers,
-  - `-stdlib=libc++` to ensure use of the native MacOS C++ standard library, and
-  - `-L<path/to/libomp>/lib -lomp` to link against the OpenMP library.
-
-If using homebrew you can replace `<path/to/libomp>` with `$(brew --prefix libomp)`.
+MacOS does not have OpenMP installed by default, unlike Linux, so Torch bundles its
+own version. To satisfy pFUnit's need to find OpenMP without conflicting the internal
+Torch OpenMP we pass an additional CMake flag (`OpenMP_ROOT`) pointing to the
+system installed version.
+If using homebrew you can set this to `$(brew --prefix libomp)`.
 
 Example CMake command:
 ```sh
@@ -231,15 +228,16 @@ cmake .. \
   -DCMAKE_C_COMPILER=clang \
   -DCMAKE_CXX_COMPILER=clang++ \
   -DCMAKE_Fortran_COMPILER=gfortran \
-  -DCMAKE_C_FLAGS="-Xpreprocessor -fopenmp -I<path/to/libomp>/include" \
-  -DCMAKE_CXX_FLAGS="-stdlib=libc++ -Xpreprocessor -fopenmp -I<path/to/libomp>/include" \
-  -DCMAKE_EXE_LINKER_FLAGS="-L<path/to/libomp>/lib -lomp" \
+  -DCMAKE_BUILD_TESTS=TRUE \
+  -DOpenMP_ROOT="$(brew --prefix libomp)" \
   -DGPU_DEVICE=MPS
 cmake --build .
 cmake --install .
 ```
 
 To build without support for Apple Silicon MPS acceleration, remove the `-DGPU_DEVICE=MPS`.
+If not building tests remove `-DCMAKE_BUILD_TESTS` and there is no need to specify
+`OpenMP_ROOT`.
 
 We recommend Mac users review the MacOS continuous integration workflow
 ([`.github/workflows/test_suite_macos_cpu_clang.yml`](https://github.com/Cambridge-ICCS/FTorch/blob/main/.github/workflows/test_suite_macos_cpu_clang.yml))

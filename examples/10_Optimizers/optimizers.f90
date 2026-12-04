@@ -1,10 +1,7 @@
 program foptimizer
 
   ! Import precision info from iso
-  use, intrinsic :: iso_fortran_env, only : sp => real32
-
-  ! Import c_int64_t
-  use, intrinsic :: iso_c_binding, only: c_int64_t
+  use, intrinsic :: iso_fortran_env, only : int64, sp => real32
 
   ! Import our library for interfacing with PyTorch's Autograd module
   use ftorch, only: assignment(=), operator(-), operator(*), operator(/), operator(**), &
@@ -13,7 +10,7 @@ program foptimizer
                     torch_tensor_ones, torch_tensor_empty, &
                     torch_tensor_print, &
                     torch_tensor_backward, torch_tensor_get_gradient, &
-                    torch_tensor_mean, &
+                    torch_loss_mse, &
                     torch_optim, torch_optim_SGD
 
   ! Import our tools module for testing utils
@@ -31,7 +28,7 @@ program foptimizer
   real(wp), dimension(1), target :: loss_data
 
   ! Set up Torch data structures
-  integer(c_int64_t), dimension(1), parameter :: tensor_shape = [4]
+  integer(int64), dimension(1), parameter :: tensor_shape = [4]
   type(torch_tensor) :: input_vec, output_vec, target_vec, scaling_tensor, scaling_grad, loss
   type(torch_optim) :: optimizer
 
@@ -75,7 +72,7 @@ program foptimizer
     ! NOTE: We need to reconstruct the loss tensor at each iteration to capture a new graph
     !       associated with it as it will be detached after the backward call.
     call torch_tensor_from_array(loss, loss_data, torch_kCPU)
-    call torch_tensor_mean(loss, (output_vec - target_vec) ** 2)
+    call torch_loss_mse(loss, output_vec, target_vec)
     write(unit=10, fmt="(es10.4)") loss_data(1)
 
     ! Perform backward step on loss to propogate gradients using autograd

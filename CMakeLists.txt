@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.18...3.31)
 set(PROJECT_NAME FTorch)
 set(LIB_NAME ftorch)
-set(PACKAGE_VERSION 1.1.0)
+set(PACKAGE_VERSION 2.0.0)
 
 project(
   ${PROJECT_NAME}
@@ -38,7 +38,7 @@ endif()
 include(FortranCInterface)
 FortranCInterface_VERIFY(CXX QUIET)
 
-set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
@@ -133,7 +133,7 @@ endif()
 add_library(${LIB_NAME} src/ctorch.cpp src/ftorch.f90 src/ftorch_devices.F90
                         src/ftorch_types.f90 src/ftorch_tensor.f90
                         src/ftorch_model.f90 src/ftorch_optim.f90
-                        src/ftorch_test_utils.f90)
+                        src/ftorch_loss.f90 src/ftorch_test_utils.f90)
 
 # Define compile definitions, including GPU devices
 target_compile_definitions(
@@ -208,6 +208,8 @@ install(FILES "${CMAKE_Fortran_MODULE_DIRECTORY}/ftorch_tensor.mod"
 install(FILES "${CMAKE_Fortran_MODULE_DIRECTORY}/ftorch_model.mod"
         DESTINATION "${CMAKE_INSTALL_MODULEDIR}")
 install(FILES "${CMAKE_Fortran_MODULE_DIRECTORY}/ftorch_optim.mod"
+        DESTINATION "${CMAKE_INSTALL_MODULEDIR}")
+install(FILES "${CMAKE_Fortran_MODULE_DIRECTORY}/ftorch_loss.mod"
         DESTINATION "${CMAKE_INSTALL_MODULEDIR}")
 install(FILES "${CMAKE_Fortran_MODULE_DIRECTORY}/ftorch_test_utils.mod"
         DESTINATION "${CMAKE_INSTALL_MODULEDIR}")

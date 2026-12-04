@@ -1,10 +1,7 @@
 program training
 
   ! Import precision info from iso
-  use, intrinsic :: iso_fortran_env, only : sp => real32, dp => real64
-
-  ! Import c_int64_t
-  use, intrinsic :: iso_c_binding, only: c_int64_t
+  use, intrinsic :: iso_fortran_env, only : int64, sp => real32, dp => real64
 
   ! Import our library for interfacing with PyTorch's Autograd module
   use ftorch, only: assignment(=), operator(-), operator(*), operator(/), operator(**), &
@@ -14,11 +11,11 @@ program training
                     torch_tensor_backward, torch_tensor_get_gradient, &
                     torch_tensor_mean, &
                     torch_model, torch_model_load, torch_model_parameters, &
-                    torch_model_forward, &
+                    torch_model_forward, torch_model_save, &
                     torch_optim, torch_optim_SGD
 
   ! Import our tools module for testing utils
-  use ftorch_test_utils, only : allclose
+  use ftorch_test_utils, only : operator(.allclose.)
 
   implicit none
 
@@ -41,7 +38,7 @@ program training
   type(torch_tensor), dimension(1) :: out_tensors
   type(torch_tensor), dimension(1) :: target_tensors
   integer, parameter :: ndims = 2
-  integer(c_int64_t), dimension(ndims), parameter :: weights_shape = [n, n]
+  integer(int64), dimension(ndims), parameter :: weights_shape = [n, n]
   type(torch_tensor), dimension(1) :: weights_tensors
   type(torch_tensor) :: weights_grad
   type(torch_tensor) :: loss
@@ -147,10 +144,13 @@ program training
   write(*,*) "Final check after training:"
   write(*,*) "Input:", in_data
   write(*,*) "Output:", out_data
-  if (.not. allclose(out_data, target_data, test_name="training", rtol=1e-3)) then
+  if (.not. (out_data .allclose. target_data)) then
     write(*,*) "Error :: value of out_data does not match expected value"
     stop 999
   end if
+
+  ! Write the model out in TorchScript format
+  call torch_model_save(model, trim("torchscript_permutenet_model_cpu.pt"))
 
   write(*,*) "Training complete."
 

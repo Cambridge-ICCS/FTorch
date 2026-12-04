@@ -14,8 +14,8 @@ module unittest_optim
                           torch_optim_delete, torch_optim_SGD, torch_optim_Adam, &
                           torch_optim_AdamW
   use ftorch_test_utils, only: allclose
-  use, intrinsic :: iso_c_binding, only: c_associated, c_int64_t
-  use, intrinsic :: iso_fortran_env, only : sp => real32
+  use, intrinsic :: iso_c_binding, only: c_associated
+  use, intrinsic :: iso_fortran_env, only : int64, sp => real32
 
   implicit none
 
@@ -80,7 +80,7 @@ contains
     type(torch_optim) :: optimizer
     type(torch_tensor) :: tensor
     integer, parameter :: ndims = 2
-    integer(c_int64_t), dimension(2), parameter :: tensor_shape = [2, 3]
+    integer(int64), dimension(2), parameter :: tensor_shape = [2, 3]
     integer, parameter :: dtype = torch_kFloat32
 
     ! Check the optimizer pointer is not associated
@@ -125,8 +125,7 @@ contains
     type(torch_optim) :: optimizer
     type(torch_tensor) :: tensor, tensor_sq, grad, external_gradient
     integer, parameter :: ndims = 1
-    integer, parameter :: tensor_layout(ndims) = [1]
-    integer(c_int64_t), dimension(1), parameter :: tensor_shape = [4]
+    integer(int64), dimension(1), parameter :: tensor_shape = [4]
     real(sp), dimension(4), target :: tensor_data, grad_data
     real(sp), dimension(4), parameter :: expected_zero = [0.0, 0.0, 0.0, 0.0]
     integer, parameter :: dtype = torch_kFloat32
@@ -142,9 +141,8 @@ contains
     tensor_data = [1.0, 2.0, 3.0, 4.0]
 
     ! Create a tensor with requires_grad set to true
-    call torch_tensor_from_array(tensor, tensor_data, tensor_layout, torch_kCPU, &
-                                 requires_grad=.true.)
-    call torch_tensor_from_array(grad, grad_data, tensor_layout, torch_kCPU)
+    call torch_tensor_from_array(tensor, tensor_data, torch_kCPU, requires_grad=.true.)
+    call torch_tensor_from_array(grad, grad_data, torch_kCPU)
     call torch_tensor_empty(tensor_sq, ndims, tensor_shape, torch_kFloat32, torch_kCPU)
 
     ! Create an optimizer based on the parameter type
@@ -208,9 +206,8 @@ contains
     type(torch_optim) :: optimizer
     type(torch_tensor) :: tensor, target_tensor, loss, grad
     integer, parameter :: ndims = 1
-    integer, parameter :: tensor_layout(ndims) = [1]
-    integer(c_int64_t), dimension(1), parameter :: tensor_shape = [4]
-    integer(c_int64_t), dimension(1), parameter :: scalar_shape = [1]
+    integer(int64), dimension(1), parameter :: tensor_shape = [4]
+    integer(int64), dimension(1), parameter :: scalar_shape = [1]
     real(sp), dimension(4), target :: target_data, tensor_data, expected
     integer, parameter :: dtype = torch_kFloat32
 
@@ -219,9 +216,8 @@ contains
     tensor_data = [1.0, 1.0, 1.0, 1.0]
 
     ! Create a tensor with requires_grad set to true
-    call torch_tensor_from_array(target_tensor, target_data, tensor_layout, torch_kCPU)
-    call torch_tensor_from_array(tensor, tensor_data, tensor_layout, torch_kCPU, &
-                            requires_grad=.true.)
+    call torch_tensor_from_array(target_tensor, target_data, torch_kCPU)
+    call torch_tensor_from_array(tensor, tensor_data, torch_kCPU, requires_grad=.true.)
 
     ! Create an optimizer based on the parameter type, learning rate 1.0
     ! Also set the expected value of the optimizer step based on approximate value of
@@ -278,9 +274,8 @@ contains
     type(torch_optim) :: optimizer
     type(torch_tensor) :: tensor, target_tensor, loss, grad
     integer, parameter :: ndims = 1
-    integer, parameter :: tensor_layout(ndims) = [1]
-    integer(c_int64_t), dimension(1), parameter :: tensor_shape = [4]
-    integer(c_int64_t), dimension(1), parameter :: scalar_shape = [1]
+    integer(int64), dimension(1), parameter :: tensor_shape = [4]
+    integer(int64), dimension(1), parameter :: scalar_shape = [1]
     real(sp), dimension(4), target :: target_data, tensor_data, expected
     integer, parameter :: dtype = torch_kFloat32
     integer :: i
@@ -290,9 +285,8 @@ contains
     tensor_data = [1.0, 1.0, 1.0, 1.0]
 
     ! Create a tensor with requires_grad set to true
-    call torch_tensor_from_array(target_tensor, target_data, tensor_layout, torch_kCPU)
-    call torch_tensor_from_array(tensor, tensor_data, tensor_layout, torch_kCPU, &
-                            requires_grad=.true.)
+    call torch_tensor_from_array(target_tensor, target_data, torch_kCPU)
+    call torch_tensor_from_array(tensor, tensor_data, torch_kCPU, requires_grad=.true.)
 
     ! Create an optimizer based on the parameter type, learning rate 1.0
     ! Also set the expected value of the optimizer step based on approximate value of
