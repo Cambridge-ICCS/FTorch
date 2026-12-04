@@ -29,6 +29,10 @@ For specific details see the [FTorch online documentation](https://cambridge-icc
 
 ### Fixed
 
+- Fixed the overloaded `**` operator for exponents of kind `int8`, `int16`,
+  `int64` and `real64`, which were read with the wrong C type in
+  [#662](https://github.com/Cambridge-ICCS/FTorch/pull/662)
+
 ### Patch Releases
 
 
