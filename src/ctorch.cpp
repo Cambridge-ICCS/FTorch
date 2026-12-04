@@ -451,19 +451,21 @@ void torch_tensor_divide(torch_tensor_t output, const torch_tensor_t tensor1,
 
 void torch_tensor_power_int(torch_tensor_t output, const torch_tensor_t tensor,
                             const torch_int_t exponent) {
-  // NOTE: The following cast will only work for integer exponents
+  // NOTE: The exponent is passed as int64_t, whatever the integer kind on the Fortran
+  //       side (see torch_tensor_power_int* in ftorch_tensor.fypp)
   auto out = reinterpret_cast<torch::Tensor *>(output);
   auto t = reinterpret_cast<torch::Tensor *const>(tensor);
-  auto exp = reinterpret_cast<int *const>(exponent);
+  auto exp = reinterpret_cast<int64_t *const>(exponent);
   *out = pow(*t, *exp);
 }
 
 void torch_tensor_power_float(torch_tensor_t output, const torch_tensor_t tensor,
                               const torch_float_t exponent) {
-  // NOTE: The following cast will only work for floating point exponents
+  // NOTE: The exponent is passed as double, whatever the real kind on the Fortran side
+  //       (see torch_tensor_power_real* in ftorch_tensor.fypp)
   auto out = reinterpret_cast<torch::Tensor *>(output);
   auto t = reinterpret_cast<torch::Tensor *const>(tensor);
-  auto exp = reinterpret_cast<float *const>(exponent);
+  auto exp = reinterpret_cast<double *const>(exponent);
   *out = pow(*t, *exp);
 }
 
