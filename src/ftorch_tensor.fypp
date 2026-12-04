@@ -1061,11 +1061,13 @@ contains
   #:for PREC in INT_PRECISIONS
   !> Overloads exponentiation operator for a tensor and a scalar of type `${PREC}$`
   function torch_tensor_power_${PREC}$(tensor, power) result(output)
-    use, intrinsic :: iso_c_binding, only : c_associated, c_loc
+    use, intrinsic :: iso_c_binding, only : c_associated, c_int64_t, c_loc
     use, intrinsic :: iso_fortran_env, only : ${PREC}$
     type(torch_tensor), intent(in) :: tensor                  !! Tensor to take the power of
-    ${f_type(PREC)}$(${PREC}$), target, intent(in) :: power   !! Integer exponent
+    ${f_type(PREC)}$(${PREC}$), intent(in) :: power           !! Integer exponent
     type(torch_tensor) :: output                              !! Tensor to hold the exponentiation
+    ! The C side reads the exponent as int64_t, whatever the kind of `power`
+    integer(c_int64_t), target :: power_c
 
     interface
       subroutine torch_tensor_power_int_c(output_c, tensor_c, power_c) &
@@ -1083,7 +1085,8 @@ contains
                               tensor%device_type(), device_index=tensor%device_index(), &
                               requires_grad=tensor%requires_grad())
     end if
-    call torch_tensor_power_int_c(output%p, tensor%p, c_loc(power))
+    power_c = int(power, c_int64_t)
+    call torch_tensor_power_int_c(output%p, tensor%p, c_loc(power_c))
   end function torch_tensor_power_${PREC}$
 
   #:endfor
@@ -1091,11 +1094,13 @@ contains
   #:for PREC in FLOAT_PRECISIONS
   !> Overloads exponentiation operator for a tensor and a scalar of type `${PREC}$`
   function torch_tensor_power_${PREC}$(tensor, power) result(output)
-    use, intrinsic :: iso_c_binding, only : c_associated, c_loc
+    use, intrinsic :: iso_c_binding, only : c_associated, c_double, c_loc
     use, intrinsic :: iso_fortran_env, only : ${PREC}$
     type(torch_tensor), intent(in) :: tensor                      !! Tensor to take the power of
-    ${f_type(PREC)}$(kind=${PREC}$), target, intent(in) :: power  !! Floating point exponent
+    ${f_type(PREC)}$(kind=${PREC}$), intent(in) :: power          !! Floating point exponent
     type(torch_tensor) :: output  !! Tensor to hold the exponentiation
+    ! The C side reads the exponent as double, whatever the kind of `power`
+    real(c_double), target :: power_c
 
     interface
       subroutine torch_tensor_power_float_c(output_c, tensor_c, power_c) &
@@ -1113,7 +1118,8 @@ contains
                               tensor%device_type(), device_index=tensor%device_index(), &
                               requires_grad=tensor%requires_grad())
     end if
-    call torch_tensor_power_float_c(output%p, tensor%p, c_loc(power))
+    power_c = real(power, c_double)
+    call torch_tensor_power_float_c(output%p, tensor%p, c_loc(power_c))
   end function torch_tensor_power_${PREC}$
 
   #:endfor
