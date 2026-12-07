@@ -19,6 +19,20 @@ __all__ = [
 ]
 
 
+def _first_parameter(model):
+    """Return the first parameter of a model, or None if it has no parameters.
+
+    Models without parameters include parameter-free models and frozen TorchScript
+    models (as produced by tracing in pt2ts), whose weights are stored as constants.
+
+    Parameters
+    ----------
+    model : torch.nn.Module
+        The model to inspect.
+    """
+    return next(iter(model.parameters()), None)
+
+
 def validate_file_exists(filename, description):
     """Check a file exists.
 
@@ -136,12 +150,17 @@ def validate_output_tensors(expected_tensor, result_tensor):
 def validate_model_device_types(model):
     """Check the model parameters are on the same device type.
 
+    The check is skipped for models without parameters (see `_first_parameter`).
+
     Parameters
     ----------
     model : torch.nn.Module
         The TorchScript model to be tested.
     """
-    device_type = list(model.parameters())[0].device.type
+    first_parameter = _first_parameter(model)
+    if first_parameter is None:
+        return
+    device_type = first_parameter.device.type
     for parameter in model.parameters():
         if parameter.device.type != device_type:
             raise RuntimeError(
@@ -154,12 +173,17 @@ def validate_model_device_types(model):
 def validate_model_device_indices(model):
     """Check the model parameters are on devices with the same indices.
 
+    The check is skipped for models without parameters (see `_first_parameter`).
+
     Parameters
     ----------
     model : torch.nn.Module
         The TorchScript model to be tested.
     """
-    device_index = list(model.parameters())[0].device.index
+    first_parameter = _first_parameter(model)
+    if first_parameter is None:
+        return
+    device_index = first_parameter.device.index
     for parameter in model.parameters():
         if parameter.device.index != device_index:
             raise RuntimeError(
@@ -173,6 +197,8 @@ def validate_model_device_indices(model):
 def validate_device_types(model, input_tensors):
     """Check the model and input tensors are on the same device type.
 
+    The check is skipped for models without parameters (see `_first_parameter`).
+
     Parameters
     ----------
     model : torch.nn.Module
@@ -181,7 +207,10 @@ def validate_device_types(model, input_tensors):
     input_tensors : tuple of torch.Tensor
         The input tensors used for testing the model.
     """
-    device_type = list(model.parameters())[0].device.type
+    first_parameter = _first_parameter(model)
+    if first_parameter is None:
+        return
+    device_type = first_parameter.device.type
     for i, input_tensor in enumerate(input_tensors):
         if device_type != input_tensor.device.type:
             raise RuntimeError(
@@ -195,6 +224,8 @@ def validate_device_types(model, input_tensors):
 def validate_device_indices(model, input_tensors):
     """Check the model and input tensors are on devices with the same index.
 
+    The check is skipped for models without parameters (see `_first_parameter`).
+
     Parameters
     ----------
     model : torch.nn.Module
@@ -203,7 +234,10 @@ def validate_device_indices(model, input_tensors):
     input_tensors : tuple of torch.Tensor
         The input tensors used for testing the model.
     """
-    device_index = list(model.parameters())[0].device.index
+    first_parameter = _first_parameter(model)
+    if first_parameter is None:
+        return
+    device_index = first_parameter.device.index
     for i, input_tensor in enumerate(input_tensors):
         if device_index != input_tensor.device.index:
             raise RuntimeError(
