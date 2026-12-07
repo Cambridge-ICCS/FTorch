@@ -252,3 +252,46 @@ class TestValidateDevice:
                 torch.nn.Linear(2, 2).to("cuda:0"),
                 torch.tensor([1.0, 2.0, 3.0]).to("cuda:1"),
             )
+
+
+class ParameterFreeNet(torch.nn.Module):
+    """A model without any parameters."""
+
+    def forward(self, batch: torch.Tensor) -> torch.Tensor:
+        """Apply a scaled ReLU."""
+        return 2.0 * torch.relu(batch)
+
+
+def _frozen_traced_linear():
+    """Trace and freeze a linear model, as `pt2ts --trace` does."""
+    model = torch.nn.Linear(3, 3).eval()
+    return torch.jit.freeze(torch.jit.trace(model, torch.ones(3)))
+
+
+@pytest.mark.parametrize(
+    "model_factory",
+    [
+        ParameterFreeNet,
+        lambda: torch.jit.script(ParameterFreeNet()),
+        _frozen_traced_linear,
+    ],
+    ids=["parameter_free", "parameter_free_scripted", "frozen_traced"],
+)
+class TestValidateModelWithoutParameters:
+    """Device validation of models that have no parameters, e.g., frozen models."""
+
+    def test_model_device_types(self, model_factory):
+        """Check validate_model_device_types accepts a model without parameters."""
+        validate_model_device_types(model_factory())
+
+    def test_model_device_indices(self, model_factory):
+        """Check validate_model_device_indices accepts a model without parameters."""
+        validate_model_device_indices(model_factory())
+
+    def test_device_types(self, model_factory):
+        """Check validate_device_types accepts a model without parameters."""
+        validate_device_types(model_factory(), (torch.ones(3),))
+
+    def test_device_indices(self, model_factory):
+        """Check validate_device_indices accepts a model without parameters."""
+        validate_device_indices(model_factory(), (torch.ones(3),))
