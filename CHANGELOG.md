@@ -29,6 +29,10 @@ For specific details see the [FTorch online documentation](https://cambridge-icc
 
 ### Fixed
 
+- Fixed `pt2ts --test` crashing with `IndexError` for traced (frozen) and
+  parameter-free models in
+  [#665](https://github.com/Cambridge-ICCS/FTorch/pull/665)
+
 ### Patch Releases
 
 
