@@ -119,18 +119,29 @@ def validate_output_tensors(expected_tensor, result_tensor):
     result_tensor : torch.Tensor or tuple of torch.Tensor
         The output tensor(s) from the TorchScript model, as obtained by running the
         TorchScript model on the input tensors.
+
+    Notes
+    -----
+    Floating point outputs are compared up to the default tolerances of
+    `torch.testing.assert_close` for their dtype, rather than exactly. Traced models
+    are frozen by pt2ts, and freezing folds operations together (e.g., batch norm
+    into the preceding convolution), which changes the results by rounding error.
+    Shapes and dtypes must match exactly; matching NaNs are treated as equal.
     """
     if not isinstance(result_tensor, tuple):
         result_tensor = (result_tensor,)
     if not isinstance(expected_tensor, tuple):
         expected_tensor = (expected_tensor,)
     for result, expected in zip(result_tensor, expected_tensor, strict=True):
-        if not torch.all(result.eq(expected)):
+        try:
+            torch.testing.assert_close(result, expected, equal_nan=True)
+        except AssertionError as mismatch:
             model_error = (
                 "Saved Torchscript model is not performing as expected.\n"
                 "Consider using scripting if you used tracing, or investigate further."
+                f"\n{mismatch}"
             )
-            raise RuntimeError(model_error)
+            raise RuntimeError(model_error) from mismatch
 
 
 def validate_model_device_types(model):
