@@ -124,34 +124,6 @@ file(RELATIVE_PATH relDir ${CMAKE_CURRENT_BINARY_DIR}/${CMAKE_INSTALL_BINDIR}
 get_filename_component(TORCH_LIBRARY_DIR ${TORCH_LIBRARY} DIRECTORY)
 set(CMAKE_INSTALL_RPATH "$ORIGIN/${relDir};${TORCH_LIBRARY_DIR}")
 
-# ==============================================================================
-# Workaround for PyTorch 2.15 which bundles libgfortran in torch/lib/
-# This shadows the compiler runtime via the RPATH above.
-# If we are using gfortran to compile check if Torch also bundles gfortran.
-# If it does, preload the compiler's runtime for the tests/code via LD_PRELOAD.
-# This is essentially running:
-#     export LD_PRELOAD=$(gfortran -print-file-name=libgfortran.so.5)
-# which is what would be needed for general use e.g. the standalone CI.
-if(CMAKE_Fortran_COMPILER_ID STREQUAL "GNU")
-  file(GLOB _torch_libgfortran "${TORCH_LIBRARY_DIR}/libgfortran.so*")
-  if(_torch_libgfortran)
-    # Find and store the compiler's own libgfortran runtime
-    execute_process(
-      COMMAND ${CMAKE_Fortran_COMPILER} -print-file-name=libgfortran.so.5
-      OUTPUT_VARIABLE FTORCH_PRELOAD_LIBGFORTRAN
-      OUTPUT_STRIP_TRAILING_WHITESPACE)
-    # Create a wrapper around add_test that calls CMake _add_test and
-    # attaches an LD_PRELOAD property with the desired runtime
-    function(add_test)
-      _add_test(${ARGV})
-      cmake_parse_arguments(_t "" "NAME" "" ${ARGV})
-      set_tests_properties(${_t_NAME} PROPERTIES ENVIRONMENT
-                           "LD_PRELOAD=${FTORCH_PRELOAD_LIBGFORTRAN}")
-    endfunction()
-  endif()
-endif()
-# ==============================================================================
-
 # Initialize Fortran module build output directory for all subsequent targets
 if(NOT DEFINED CMAKE_Fortran_MODULE_DIRECTORY)
   set(CMAKE_Fortran_MODULE_DIRECTORY "${CMAKE_BINARY_DIR}/modules")
