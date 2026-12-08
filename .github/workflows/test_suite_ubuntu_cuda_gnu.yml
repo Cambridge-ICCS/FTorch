@@ -140,11 +140,15 @@ jobs:
       - name: Run GPU-enabled Fortran unit tests
         run: |
           . ftorch/bin/activate
+          # Workaround for PyTorch 2.15 which bundles its own libgfortran:
+          export LD_PRELOAD=$(gfortran -print-file-name=libgfortran.so.5)
           cd build
           ctest --verbose --tests-regex cuda
 
       - name: Run Multi-GPU integration test
         run: |
           . ftorch/bin/activate
+          # Workaround for PyTorch 2.15 which bundles its own libgfortran:
+          export LD_PRELOAD=$(gfortran -print-file-name=libgfortran.so.5)
           cd build
           ctest --verbose --tests-regex example_multigpu

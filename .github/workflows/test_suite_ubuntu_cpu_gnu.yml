@@ -186,6 +186,8 @@ jobs:
       - name: Run Fortran unit tests
         run: |
           . ftorch/bin/activate
+          # Workaround for PyTorch 2.15 which bundles its own libgfortran:
+          export LD_PRELOAD=$(gfortran -print-file-name=libgfortran.so.5)
           cd build
           ctest --verbose --tests-regex unit
 
@@ -197,6 +199,8 @@ jobs:
       - name: Run integration tests
         run: |
           . ftorch/bin/activate
+          # Workaround for PyTorch 2.15 which bundles its own libgfortran:
+          export LD_PRELOAD=$(gfortran -print-file-name=libgfortran.so.5)
           cd build
           ctest --verbose --tests-regex example
 
@@ -206,6 +210,10 @@ jobs:
           FORTRAN_STANDARD: ${{ matrix.std }}
         run: |
           . ftorch/bin/activate
+
+          # Workaround for PyTorch 2.15 which bundles its own libgfortran:
+          export LD_PRELOAD=$(gfortran -print-file-name=libgfortran.so.5)
+
           VN=$(python -c "import sys; print('.'.join(sys.version.split('.')[:2]))")
           export Torch_DIR="${VIRTUAL_ENV}/lib/python${VN}/site-packages/torch"
           export FTORCH_INSTALL_DIR="/tmp/ftorch-install"
