@@ -33,6 +33,11 @@ jobs:
     # Terminate the job if it runs for more than 15 minutes
     timeout-minutes: 15
 
+    env:
+      # ubuntu-26.04 runners expose a mana_0 RDMA device that breaks Intel
+      # MPI's default provider selection, so force the tcp provider.
+      I_MPI_OFI_PROVIDER: tcp
+
     strategy:
       fail-fast: false
       matrix:
