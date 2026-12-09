@@ -51,13 +51,24 @@ jobs:
         uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
 
       - name: Install Clang and Flang
+        # Install the LLVM apt key into trusted location.
+        # Run gpg as the runner user (so no /root/.gnupg initialisation
+        # is needed) and pipe to sudo tee, then make the keyring readable
+        # so _apt can read it.
         run: |
-          wget -O - https://apt.llvm.org/llvm-snapshot.gpg.key | sudo apt-key add -
-          sudo apt-add-repository "deb http://apt.llvm.org/$(lsb_release -cs)/ llvm-toolchain-$(lsb_release -cs)-${{ matrix.flang_version }} main"
+          sudo install -m 0755 -d /etc/apt/keyrings
+          curl -fsSL https://apt.llvm.org/llvm-snapshot.gpg.key \
+            | gpg --dearmor \
+            | sudo tee /etc/apt/keyrings/llvm-snapshot.gpg > /dev/null
+          sudo chmod a+r /etc/apt/keyrings/llvm-snapshot.gpg
+
+          echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/llvm-snapshot.gpg] http://apt.llvm.org/$(lsb_release -cs)/ llvm-toolchain-$(lsb_release -cs)-${{ matrix.flang_version }} main" \
+            | sudo tee /etc/apt/sources.list.d/llvm-${{ matrix.flang_version }}.list
           sudo apt-get update
           sudo apt-get install -y "llvm-${{ matrix.flang_version }}-dev" \
                                   "clang-${{ matrix.flang_version }}" \
-                                  "flang-${{ matrix.flang_version }}"
+                                  "flang-${{ matrix.flang_version }}" \
+                                  "lld-${{ matrix.flang_version }}"
 
       - name: Install OpenMPI
         run: |
@@ -88,6 +99,8 @@ jobs:
               -G Ninja \
               -DCMAKE_BUILD_TYPE=Debug \
               -DWITH_LLVM=yes \
+              -DLLVM_DIR=/usr/lib/llvm-${{ matrix.flang_version }}/lib/cmake/llvm \
+              -DLLD_DIR=/usr/lib/llvm-${{ matrix.flang_version }}/lib/cmake/lld \
               -DLFORTRAN_BUILD_ALL=yes \
               -DWITH_STACKTRACE=yes \
               -DWITH_RUNTIME_STACKTRACE=yes \
@@ -96,8 +109,8 @@ jobs:
               -DUSE_DYNAMIC_ZSTD=no \
               -DCMAKE_INSTALL_LIBDIR=share/lfortran/lib \
               -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
-              -DCMAKE_C_COMPILER=clang \
-              -DCMAKE_CXX_COMPILER=clang++ \
+              -DCMAKE_C_COMPILER=clang-${{ matrix.flang_version }} \
+              -DCMAKE_CXX_COMPILER=clang++-${{ matrix.flang_version }} \
               -DCMAKE_C_FLAGS="-fdiagnostics-color=always" \
               -DCMAKE_CXX_FLAGS="-fdiagnostics-color=always"
           cmake --build .
