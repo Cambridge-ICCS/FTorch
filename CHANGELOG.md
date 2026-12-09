@@ -22,12 +22,18 @@ For specific details see the [FTorch online documentation](https://cambridge-icc
   [#652](https://github.com/Cambridge-ICCS/FTorch/pull/652)
 - Added LFortran CI workflow in
   [#601](https://github.com/Cambridge-ICCS/FTorch/pull/601)
+- Added gcc 16 to the GNU CI test matrix in
+  [#669](https://github.com/Cambridge-ICCS/FTorch/pull/669)
 
 ### Changed
 
 ### Removed
 
 ### Fixed
+
+- Fixed MPI example tests failing on ubuntu-26.04 runners: force the sockets
+  libfabric provider for Intel MPI and run gfortran 11-14 jobs on ubuntu-24.04,
+  in [#669](https://github.com/Cambridge-ICCS/FTorch/pull/669)
 
 ### Patch Releases
 

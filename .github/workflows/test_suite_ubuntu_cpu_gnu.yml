@@ -43,12 +43,14 @@ jobs:
   test-suite:
     name: gfortran ${{ matrix.gcc_version }}, ${{ matrix.std }}
     # The type of runner that the job will run on
-    runs-on: ubuntu-latest
+    # ubuntu-26.04's OpenMPI Fortran modules are built with gfortran-16;
+    # gfortran 11-14 cannot read them, so run those jobs on ubuntu-24.04
+    runs-on: ${{ matrix.gcc_version >= 15 && 'ubuntu-latest' || 'ubuntu-24.04' }}
     strategy:
       fail-fast: false
       matrix:
         std: ["f2008", "f2018"]
-        gcc_version: [11, 12, 13, 14, 15]
+        gcc_version: [11, 12, 13, 14, 15, 16]
         pfunit_version: ["4.18.2"]
         exclude:
           # Configuration for pushes to main
@@ -60,11 +62,13 @@ jobs:
             std: f2018
           - gcc_version: ${{ github.event_name == 'push' && 14 }}
             std: f2018
-          # Configuration for pull requests etc.
-          - gcc_version: ${{ github.event_name != 'push' && 11 }}
-          - gcc_version: ${{ github.event_name != 'push' && 12 }}
-          - gcc_version: ${{ github.event_name != 'push' && 13 }}
-          - gcc_version: ${{ github.event_name != 'push' && 14 }}
+          # Configuration for pull requests: only test the newest gcc version
+          # (manual workflow_dispatch runs all versions)
+          - gcc_version: ${{ github.event_name == 'pull_request' && 11 }}
+          - gcc_version: ${{ github.event_name == 'pull_request' && 12 }}
+          - gcc_version: ${{ github.event_name == 'pull_request' && 13 }}
+          - gcc_version: ${{ github.event_name == 'pull_request' && 14 }}
+          - gcc_version: ${{ github.event_name == 'pull_request' && 15 }}
 
     # Terminate the job if it runs for more than 15 minutes
     timeout-minutes: 15
