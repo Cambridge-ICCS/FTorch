@@ -68,7 +68,8 @@ jobs:
           sudo apt-get install -y "llvm-${{ matrix.flang_version }}-dev" \
                                   "clang-${{ matrix.flang_version }}" \
                                   "flang-${{ matrix.flang_version }}" \
-                                  "liblld-${{ matrix.flang_version }}-dev"
+                                  "liblld-${{ matrix.flang_version }}-dev" \
+                                  "libpolly-${{ matrix.flang_version }}-dev"
 
       - name: Install OpenMPI
         run: |
@@ -95,11 +96,15 @@ jobs:
           git clone https://github.com/lfortran/lfortran.git
           cd lfortran
           ./build0.sh
+          # Static LLVM archives reference libPolly.a;
+          # CMAKE_CXX_STANDARD_LIBRARIES appended to resolve this.
           cmake . \
               -G Ninja \
               -DCMAKE_BUILD_TYPE=Debug \
               -DWITH_LLVM=yes \
+              -DLLVM_LINK_LLVM_DYLIB=ON \
               -DLLVM_DIR=/usr/lib/llvm-${{ matrix.flang_version }}/lib/cmake/llvm \
+              -DCMAKE_CXX_STANDARD_LIBRARIES="/usr/lib/llvm-${{ matrix.flang_version }}/lib/libPolly.a /usr/lib/llvm-${{ matrix.flang_version }}/lib/libPollyISL.a" \
               -DLLD_DIR=/usr/lib/llvm-${{ matrix.flang_version }}/lib/cmake/lld \
               -DLFORTRAN_BUILD_ALL=yes \
               -DWITH_STACKTRACE=yes \
