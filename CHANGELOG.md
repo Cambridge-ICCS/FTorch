@@ -31,6 +31,10 @@ For specific details see the [FTorch online documentation](https://cambridge-icc
 
 ### Fixed
 
+- Made the tensor assignment operator elemental, so that assigning arrays of
+  tensors copies each tensor instead of sharing (and double-freeing) the
+  underlying C++ tensors, in
+  [#674](https://github.com/Cambridge-ICCS/FTorch/pull/674)
 - Fixed MPI example tests failing on ubuntu-26.04 runners: force the sockets
   libfabric provider for Intel MPI and run gfortran 11-14 jobs on ubuntu-24.04,
   in [#669](https://github.com/Cambridge-ICCS/FTorch/pull/669)
