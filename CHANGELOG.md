@@ -31,6 +31,9 @@ For specific details see the [FTorch online documentation](https://cambridge-icc
 
 ### Fixed
 
+- Fixed a crash when assigning an expression that requires grad to a tensor
+  that has not been constructed, in
+  [#673](https://github.com/Cambridge-ICCS/FTorch/pull/673)
 - Fixed MPI example tests failing on ubuntu-26.04 runners: force the sockets
   libfabric provider for Intel MPI and run gfortran 11-14 jobs on ubuntu-24.04,
   in [#669](https://github.com/Cambridge-ICCS/FTorch/pull/669)
