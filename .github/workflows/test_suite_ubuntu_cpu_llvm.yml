@@ -1,6 +1,4 @@
 # Workflow to run the FTorch test suite using jobs for LLVM-based compilers
-#
-# NOTE: Unit tests do not run under LFortran due to lack of support by pFUnit
 name: Test suite (Ubuntu CPU)
 
 # Controls when the workflow will run
@@ -28,7 +26,7 @@ permissions: {}
 # Workflow run - one or more jobs that can run sequentially or in parallel
 jobs:
   test-suite:
-    name: ${{ matrix.compiler }} ${{ matrix.flang_version }}, ${{ matrix.standard }}
+    name: ${{ matrix.compiler }} ${{ matrix.flang_version }}, ${{ matrix.std }}
     # The type of runner that the job will run on
     runs-on: ubuntu-latest
     strategy:
@@ -37,7 +35,8 @@ jobs:
         compiler: [flang, lfortran]
         std: [f2018]
         flang_version: [21]
-        pfunit_version: [4.18.2]
+        lfortran_version: [0.71.0]
+        pfunit_version: [4.24.0]
 
     # Terminate the job if it runs for more than 15 minutes
     timeout-minutes: 15
@@ -52,8 +51,9 @@ jobs:
 
       - name: Install Clang and Flang
         run: |
-          wget -O - https://apt.llvm.org/llvm-snapshot.gpg.key | sudo apt-key add -
-          sudo apt-add-repository "deb http://apt.llvm.org/$(lsb_release -cs)/ llvm-toolchain-$(lsb_release -cs)-${{ matrix.flang_version }} main"
+          sudo install -m 0755 -d /etc/apt/keyrings
+          wget -qO- https://apt.llvm.org/llvm-snapshot.gpg.key | sudo gpg --dearmor -o /etc/apt/keyrings/llvm-snapshot.gpg
+          echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/llvm-snapshot.gpg] http://apt.llvm.org/$(lsb_release -cs)/ llvm-toolchain-$(lsb_release -cs)-${{ matrix.flang_version }} main" | sudo tee /etc/apt/sources.list.d/llvm.list > /dev/null
           sudo apt-get update
           sudo apt-get install -y "llvm-${{ matrix.flang_version }}-dev" \
                                   "clang-${{ matrix.flang_version }}" \
@@ -79,29 +79,10 @@ jobs:
         if: ${{ matrix.compiler == 'lfortran' }}
         run: |
           . ftorch/bin/activate
-          sudo apt-get install build-essential binutils-dev zlib1g-dev libzstd-dev libunwind-dev
-          pip install bison re2c
-          git clone https://github.com/lfortran/lfortran.git
-          cd lfortran
-          ./build0.sh
-          cmake . \
-              -G Ninja \
-              -DCMAKE_BUILD_TYPE=Debug \
-              -DWITH_LLVM=yes \
-              -DLFORTRAN_BUILD_ALL=yes \
-              -DWITH_STACKTRACE=yes \
-              -DWITH_RUNTIME_STACKTRACE=yes \
-              -DWITH_LSP=no \
-              -DWITH_INTERNAL_ALLOC_CHECK=yes \
-              -DUSE_DYNAMIC_ZSTD=no \
-              -DCMAKE_INSTALL_LIBDIR=share/lfortran/lib \
-              -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
-              -DCMAKE_C_COMPILER=clang \
-              -DCMAKE_CXX_COMPILER=clang++ \
-              -DCMAKE_C_FLAGS="-fdiagnostics-color=always" \
-              -DCMAKE_CXX_FLAGS="-fdiagnostics-color=always"
-          cmake --build .
-          echo "export PATH=$(pwd)/src/bin:\${PATH}" >> ../ftorch/bin/activate
+          curl -fsSL https://pixi.sh/install.sh | sh
+          export PATH="$HOME/.pixi/bin:$PATH"
+          pixi global install "lfortran=${{ matrix.lfortran_version }}" --channel conda-forge
+          echo "export PATH=\"$HOME/.pixi/bin:\${PATH}\"" >> ftorch/bin/activate
 
       - name: Install OpenMPI
         run: |
@@ -111,7 +92,6 @@ jobs:
         # NOTE: Attempting to build pFUnit with LFortran gives
         #      'Unrecognized Fortran compiler.  Please use ifort, gfortran, NAG, PGI, or XL.'
       - name: Install pFUnit
-        if: ${{ matrix.compiler == 'flang' }}
         run: |
           # TODO: Avoid version pinning (needed because version appears in install path)
           git clone -b "v${{ matrix.pfunit_version }}" https://github.com/Goddard-Fortran-Ecosystem/pFUnit.git
@@ -140,15 +120,16 @@ jobs:
           if [ "${{ matrix.compiler }}" == "flang" ]; then
             FC="flang-${{ matrix.flang_version }}"
             FFLAGS="-std=${FORTRAN_STANDARD}"
-            # NOTE: The pFUnit version (pinned during installation above) is used in the install path.
-            VN="${{ matrix.pfunit_version }}"
-            export PFUNIT_DIR="$(pwd)/pFUnit/build/installed/PFUNIT-${VN::-2}"
-            PREFIX="${PFUNIT_DIR};${Torch_DIR}"
+            SHARED_LINKER_FLAGS=""
           else
             FC=lfortran
             FFLAGS=""
-            PREFIX="${Torch_DIR}"
+            SHARED_LINKER_FLAGS="-L/usr/lib/x86_64-linux-gnu" # Avoid picking up systen libs from Pixi
           fi
+          # NOTE: The pFUnit version (pinned during installation above) is used in the install path.
+          VN="${{ matrix.pfunit_version }}"
+          export PFUNIT_DIR="$(pwd)/pFUnit/build/installed/PFUNIT-${VN::-2}"
+          PREFIX="${PFUNIT_DIR};${Torch_DIR}"
           cd ${BUILD_DIR}
           cmake .. \
             -DPython_EXECUTABLE="$(which python)" \
@@ -158,10 +139,10 @@ jobs:
             -DCMAKE_CXX_COMPILER="clang++-${{ matrix.flang_version }}" \
             -DMPI_Fortran_COMPILER="${FC}" \
             -DCMAKE_INSTALL_PREFIX="${INSTALL_DIR}" \
-            -DFTORCH_BUILD_INTEGRATION_TESTS=TRUE \
-            -DFTORCH_BUILD_INTEGRATION_TESTS="${{ matrix.compiler == 'flang' }}" \
+            -DCMAKE_BUILD_TESTS=TRUE \
             -DCMAKE_PREFIX_PATH="${PREFIX}" \
-            -DCMAKE_Fortran_FLAGS="${FFLAGS}"
+            -DCMAKE_Fortran_FLAGS="${FFLAGS}" \
+            -DCMAKE_SHARED_LINKER_FLAGS="${SHARED_LINKER_FLAGS}"
           cmake --build .
           cmake --install .
 
@@ -206,7 +187,6 @@ jobs:
           fi
 
       - name: Run Fortran unit tests
-        if: ${{ matrix.compiler == 'flang' }}
         run: |
           . ftorch/bin/activate
           cd build
@@ -238,9 +218,11 @@ jobs:
           if [ "${{ matrix.compiler }}" == "flang" ]; then
             FC="flang-${{ matrix.flang_version }}"
             FFLAGS="-std=${FORTRAN_STANDARD}"
+            SHARED_LINKER_FLAGS=""
           else
             FC=lfortran
             FFLAGS=""
+            SHARED_LINKER_FLAGS="-L/usr/lib/x86_64-linux-gnu" # Avoid picking up systen libs from Pixi
           fi
           cmake .. \
             -DPython_EXECUTABLE="$(which python)" \
@@ -253,6 +235,7 @@ jobs:
             -DCMAKE_Fortran_COMPILER="${FC}" \
             -DCMAKE_C_COMPILER="clang-${{ matrix.flang_version }}" \
             -DCMAKE_CXX_COMPILER="clang++-${{ matrix.flang_version }}" \
-            -DCMAKE_Fortran_FLAGS="${FFLAGS}"
+            -DCMAKE_Fortran_FLAGS="${FFLAGS}" \
+            -DCMAKE_SHARED_LINKER_FLAGS="${SHARED_LINKER_FLAGS}"
           cmake --build .
           ctest -V
