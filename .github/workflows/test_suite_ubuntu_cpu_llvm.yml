@@ -1,6 +1,4 @@
 # Workflow to run the FTorch test suite using jobs for LLVM-based compilers
-#
-# NOTE: Unit tests do not run under LFortran due to lack of support by pFUnit
 name: Test suite (Ubuntu CPU)
 
 # Controls when the workflow will run
@@ -38,7 +36,7 @@ jobs:
         std: [f2018]
         flang_version: [21]
         lfortran_version: [0.69.0]
-        pfunit_version: [4.18.2]
+        pfunit_version: [4.24.0]
 
     # Terminate the job if it runs for more than 15 minutes
     timeout-minutes: 15
@@ -94,7 +92,6 @@ jobs:
         # NOTE: Attempting to build pFUnit with LFortran gives
         #      'Unrecognized Fortran compiler.  Please use ifort, gfortran, NAG, PGI, or XL.'
       - name: Install pFUnit
-        if: ${{ matrix.compiler == 'flang' }}
         run: |
           # TODO: Avoid version pinning (needed because version appears in install path)
           git clone -b "v${{ matrix.pfunit_version }}" https://github.com/Goddard-Fortran-Ecosystem/pFUnit.git
@@ -123,17 +120,16 @@ jobs:
           if [ "${{ matrix.compiler }}" == "flang" ]; then
             FC="flang-${{ matrix.flang_version }}"
             FFLAGS="-std=${FORTRAN_STANDARD}"
-            # NOTE: The pFUnit version (pinned during installation above) is used in the install path.
-            VN="${{ matrix.pfunit_version }}"
-            export PFUNIT_DIR="$(pwd)/pFUnit/build/installed/PFUNIT-${VN::-2}"
-            PREFIX="${PFUNIT_DIR};${Torch_DIR}"
             SHARED_LINKER_FLAGS=""
           else
             FC=lfortran
             FFLAGS=""
-            PREFIX="${Torch_DIR}"
             SHARED_LINKER_FLAGS="-L/usr/lib/x86_64-linux-gnu" # Avoid picking up systen libs from Pixi
           fi
+          # NOTE: The pFUnit version (pinned during installation above) is used in the install path.
+          VN="${{ matrix.pfunit_version }}"
+          export PFUNIT_DIR="$(pwd)/pFUnit/build/installed/PFUNIT-${VN::-2}"
+          PREFIX="${PFUNIT_DIR};${Torch_DIR}"
           cd ${BUILD_DIR}
           cmake .. \
             -DPython_EXECUTABLE="$(which python)" \
@@ -192,7 +188,6 @@ jobs:
           fi
 
       - name: Run Fortran unit tests
-        if: ${{ matrix.compiler == 'flang' }}
         run: |
           . ftorch/bin/activate
           cd build
