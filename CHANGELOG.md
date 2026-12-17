@@ -36,6 +36,9 @@ For specific details see the [FTorch online documentation](https://cambridge-icc
 - Fixed `pt2ts --test` crashing with `IndexError` for traced (frozen) and
   parameter-free models in
   [#665](https://github.com/Cambridge-ICCS/FTorch/pull/665)
+- Fixed `pt2ts --test` comparing outputs by exact equality, which rejected
+  correctly traced and frozen models, in
+  [#666](https://github.com/Cambridge-ICCS/FTorch/pull/666)
 - Fixed a crash when assigning an expression that requires grad to a tensor
   that has not been constructed, in
   [#673](https://github.com/Cambridge-ICCS/FTorch/pull/673)

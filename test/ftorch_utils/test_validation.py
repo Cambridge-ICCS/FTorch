@@ -162,6 +162,39 @@ class TestValidateOutputTensors:
                 (torch.tensor([1.0, 2.0]), torch.tensor([3.1, 4.0])),
             )
 
+    def test_rounding_difference(self):
+        """Check that outputs differing only by rounding error are accepted."""
+        expected = torch.tensor([1.0, -2.0, 3.0])
+        validate_output_tensors(expected, expected * (1.0 + 1.0e-7))
+
+    def test_frozen_conv_batchnorm(self):
+        """Check a traced and frozen conv + batch norm model is accepted.
+
+        Freezing folds the batch norm into the convolution, which changes the
+        outputs by rounding error only.
+        """
+        torch.manual_seed(0)
+        model = torch.nn.Sequential(
+            torch.nn.Conv2d(3, 16, 3), torch.nn.BatchNorm2d(16)
+        ).eval()
+        with torch.no_grad():
+            model[1].running_mean.uniform_(-1.0, 1.0)
+            model[1].running_var.uniform_(0.5, 2.0)
+        batch = torch.randn(2, 3, 16, 16)
+        frozen = torch.jit.freeze(torch.jit.trace(model, batch))
+        validate_output_tensors(model(batch), frozen(batch))
+
+    def test_mismatching_shape(self):
+        """Check that outputs which only match after broadcasting are rejected."""
+        expected = "Saved Torchscript model is not performing as expected."
+        with pytest.raises(RuntimeError, match=expected):
+            validate_output_tensors(torch.ones(3), torch.ones(1))
+
+    def test_matching_nan(self):
+        """Check that NaNs in the same positions are accepted."""
+        tensor = torch.tensor([1.0, float("nan")])
+        validate_output_tensors(tensor, tensor.clone())
+
 
 class TestValidateModelDevice:
     """Tests for validate_model_device_types and validate_model_device_indices."""
