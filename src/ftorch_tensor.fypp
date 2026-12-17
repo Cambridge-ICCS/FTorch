@@ -882,7 +882,7 @@ contains
   ! ============================================================================
 
   !> Overloads assignment operator for tensors.
-  subroutine torch_tensor_assign(output, input)
+  impure elemental subroutine torch_tensor_assign(output, input)
     use, intrinsic :: iso_c_binding, only : c_associated
     type(torch_tensor), intent(in) :: input      !! Tensor whose values are to be used
     type(torch_tensor), intent(inout) :: output  !! Tensor to assign values to
@@ -897,9 +897,13 @@ contains
     end interface
 
     if (.not. c_associated(output%p)) then
+      ! NOTE: The output is created without requires_grad, even if the input has it set. If it
+      !       were created with requires_grad, it would be a leaf tensor, and copying the input
+      !       values into it in torch_tensor_assign_c would raise an error because a leaf that
+      !       requires grad cannot be modified in place. The requires_grad property of the input
+      !       is carried over by torch_tensor_assign_c.
       call torch_tensor_empty(output, input%rank(), input%shape(), input%dtype(), &
-                              input%device_type(), device_index=input%device_index(), &
-                              requires_grad=input%requires_grad())
+                              input%device_type(), device_index=input%device_index())
     else
       if (input%device_type() /= output%device_type()) then
         write(*,*) "Error :: cannot assign tensors with different device types"

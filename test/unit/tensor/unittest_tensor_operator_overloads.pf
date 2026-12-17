@@ -10,6 +10,7 @@ module unittest_tensor_operator_overloads
   use ftorch_types, only: torch_kFloat32
   use ftorch_tensor, only: assignment(=), torch_tensor, torch_tensor_from_array
   use ftorch_test_utils, only: allclose
+  use, intrinsic :: iso_c_binding, only: c_associated
   use, intrinsic :: iso_fortran_env, only: sp => real32
 
   implicit none
@@ -106,6 +107,50 @@ contains
     @assertTrue(allclose(out_data, expected, test_name="test_assign"))
 
   end subroutine test_assign
+
+  ! Unit test for the assignment operator applied to arrays of tensors
+  @test(testParameters={get_parameters_short()})
+  subroutine test_assign_array(this)
+
+    class(TestCaseType), intent(inout) :: this
+    type(torch_tensor), dimension(2) :: tensors1, tensors2
+    real(wp), dimension(2,3), target :: in_data1, in_data2
+    real(wp), dimension(2,3), target :: out_data1, out_data2
+    real(wp), dimension(2,3) :: expected
+
+    ! Create two arbitrary input arrays and zero the output arrays
+    in_data1(:,:) = reshape([1.0, 2.0, 3.0, 4.0, 5.0, 6.0], [2, 3])
+    in_data2(:,:) = reshape([7.0, 8.0, 9.0, 10.0, 11.0, 12.0], [2, 3])
+    out_data1(:,:) = 0.0
+    out_data2(:,:) = 0.0
+
+    ! Create an array of tensors based off the input arrays
+    call torch_tensor_from_array(tensors1(1), in_data1, device_type)
+    call torch_tensor_from_array(tensors1(2), in_data2, device_type)
+
+    ! Create another array of tensors based off the output arrays
+    call torch_tensor_from_array(tensors2(1), out_data1, device_type)
+    call torch_tensor_from_array(tensors2(2), out_data2, device_type)
+
+    ! Copy the first array of tensors into the second using the overloaded assignment operator
+    tensors2 = tensors1
+
+    ! Check that each tensor in the second array is distinct from the corresponding tensor in
+    ! the first array, rather than a shallow copy of its pointer
+    @assertFalse(c_associated(tensors2(1)%p, tensors1(1)%p))
+    @assertFalse(c_associated(tensors2(2)%p, tensors1(2)%p))
+
+    ! Check that the values were copied into the output arrays
+    @assertTrue(allclose(out_data1, in_data1, test_name="test_assign_array1"))
+    @assertTrue(allclose(out_data2, in_data2, test_name="test_assign_array2"))
+
+    ! Check the input arrays are unchanged by the assignment
+    expected(:,:) = reshape([1.0, 2.0, 3.0, 4.0, 5.0, 6.0], [2, 3])
+    @assertTrue(allclose(in_data1, expected, test_name="test_assign_array_input1"))
+    expected(:,:) = reshape([7.0, 8.0, 9.0, 10.0, 11.0, 12.0], [2, 3])
+    @assertTrue(allclose(in_data2, expected, test_name="test_assign_array_input2"))
+
+  end subroutine test_assign_array
 
   ! Unit test for the addition operator
   @test(testParameters={get_parameters_short()})
