@@ -182,6 +182,10 @@ For specific details see the <a href="https://cambridge-iccs.github.io/FTorch/pa
 <h3 id="removed">Removed</h3>
 <h3 id="fixed">Fixed</h3>
 <ul>
+<li>Made the tensor assignment operator elemental, so that assigning arrays of
+  tensors copies each tensor instead of sharing (and double-freeing) the
+  underlying C++ tensors, in
+  <a href="https://github.com/Cambridge-ICCS/FTorch/pull/674">#674</a></li>
 <li>Fixed MPI example tests failing on ubuntu-26.04 runners: force the sockets
   libfabric provider for Intel MPI and run gfortran 11-14 jobs on ubuntu-24.04,
   in <a href="https://github.com/Cambridge-ICCS/FTorch/pull/669">#669</a></li>
