@@ -119,6 +119,46 @@ contains
 
   end subroutine test_assign
 
+  ! Unit test for the derivative of the assignment operator, where the output is a tensor that has
+  ! not been constructed
+  @test(testParameters={get_parameters_short()})
+  subroutine test_assign_unconstructed(this)
+
+    implicit none
+
+    class(TestCaseType), intent(inout) :: this
+    type(torch_tensor) :: Q, a, dQda, external_gradient
+    real(wp), dimension(2,3), target :: in_data, out_data
+    real(wp), dimension(2,3) :: expected
+
+    ! Create an arbitrary input array
+    in_data(:,:) = reshape([1.0, 2.0, 3.0, 4.0, 5.0, 6.0], [2, 3])
+
+    ! Create a tensor based off an input array
+    call torch_tensor_from_array(a, in_data, device_type, requires_grad=.true.)
+
+    ! Assign the first tensor to a tensor that has not been constructed, using the overloaded
+    ! assignment operator
+    Q = a
+    @assertTrue(Q%requires_grad())
+
+    ! Create an external gradient filled with ones
+    call torch_tensor_ones(external_gradient, ndims, tensor_shape, dtype, device_type)
+
+    ! Apply back-propagation
+    call torch_tensor_backward(Q, external_gradient)
+
+    ! Create another tensor based off an output array for the gradient and then retrieve it
+    call torch_tensor_from_array(dQda, out_data, device_type)
+    call torch_tensor_get_gradient(dQda, a)
+
+    ! Check the computed gradient takes the expected value:
+    !   Q(a) = a => dQ/da = 1
+    expected(:,:) = 1.0
+    @assertTrue(allclose(out_data, expected, test_name="test_assign_unconstructed"))
+
+  end subroutine test_assign_unconstructed
+
   ! Unit test for the derivative of the addition operator
   @test(testParameters={get_parameters_short()})
   subroutine test_add(this)
@@ -306,16 +346,16 @@ contains
 
   end subroutine test_multiply
 
-  ! Unit test for the derivative of an overloaded operator whose result is assigned to a tensor
-  ! that has not been constructed
+  ! Unit test for the derivative of the tensor multiplication operator, where the result is
+  ! assigned to a tensor that has not been constructed
   @test(testParameters={get_parameters_short()})
-  subroutine test_multiply_unconstructed_output(this)
+  subroutine test_multiply_unconstructed(this)
     use ftorch_tensor, only: operator(*)
 
     implicit none
 
     class(TestCaseType), intent(inout) :: this
-    type(torch_tensor) :: Q, R, a, b, dQda, dQdb, external_gradient
+    type(torch_tensor) :: Q, a, b, dQda, dQdb, external_gradient
     real(wp), dimension(2,3), target :: in_data1, in_data2, out_data1, out_data2
     real(wp), dimension(2,3) :: expected
 
@@ -328,17 +368,15 @@ contains
     call torch_tensor_from_array(b, in_data2, device_type, requires_grad=.true.)
 
     ! Assign the product of the first two to a tensor that has not been constructed, using the
-    ! overloaded multiplication operator, and then assign that to another unconstructed tensor
+    ! overloaded multiplication operator
     Q = a * b
-    R = Q
     @assertTrue(Q%requires_grad())
-    @assertTrue(R%requires_grad())
 
     ! Create an external gradient filled with ones
     call torch_tensor_ones(external_gradient, ndims, tensor_shape, dtype, device_type)
 
     ! Apply back-propagation
-    call torch_tensor_backward(R, external_gradient)
+    call torch_tensor_backward(Q, external_gradient)
 
     ! Create tensors based off output arrays for the gradient and then retrieve them
     call torch_tensor_from_array(dQda, out_data1, device_type)
@@ -347,13 +385,13 @@ contains
     call torch_tensor_get_gradient(dQdb, b)
 
     ! Check the computed gradients take the expected values:
-    !   R(a,b) = Q(a,b) = a * b => dR/da = b and dR/db = a
+    !   Q(a,b) = a * b => dQ/da = b and dQ/db = a
     expected(:,:) = in_data2
-    @assertTrue(allclose(out_data1, expected, test_name="test_multiply_unconstructed_output1"))
+    @assertTrue(allclose(out_data1, expected, test_name="test_multiply_unconstructed1"))
     expected(:,:) = in_data1
-    @assertTrue(allclose(out_data2, expected, test_name="test_multiply_unconstructed_output2"))
+    @assertTrue(allclose(out_data2, expected, test_name="test_multiply_unconstructed2"))
 
-  end subroutine test_multiply_unconstructed_output
+  end subroutine test_multiply_unconstructed
 
   ! Unit test for the derivative of the scalar multiplication operator
   @test(testParameters={get_parameters_full()})
