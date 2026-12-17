@@ -11,6 +11,8 @@ For specific details see the [FTorch online documentation](https://cambridge-icc
 
 ### Added
 
+- Pinned to PyTorch version 2.15 to keep TorchScript in
+  [#675](https://github.com/Cambridge-ICCS/FTorch/pull/675)
 - Added CI test suite workflows using the Nvidia compiler (both CPU and CUDA)
   in [#648](https://github.com/Cambridge-ICCS/FTorch/pull/648)
 - Added automated link checking of the online documentation using
