@@ -484,12 +484,11 @@ contains
 
   end subroutine test_sqrt
 
-  ! Unit test for the exponentiation operator with exponents of every supported kind,
-  ! not just the default integer and real kinds
+  ! Unit test for the exponentiation operator with an exponent of kind int8
   @test(testParameters={get_parameters_short()})
-  subroutine test_power_exponent_kinds(this)
+  subroutine test_power_int8(this)
     use ftorch_tensor, only: operator(**)
-    use, intrinsic :: iso_fortran_env, only: int8, int16, int32, int64, real32, real64
+    use, intrinsic :: iso_fortran_env, only: int8
 
     class(TestCaseType), intent(inout) :: this
     type(torch_tensor) :: tensor1, tensor2
@@ -505,28 +504,188 @@ contains
     ! Create another tensor based off an output array
     call torch_tensor_from_array(tensor2, out_data, device_type)
 
-    ! Floating point exponents
-    expected(:,:) = in_data ** 0.5
-    tensor2 = tensor1 ** 0.5_real32
-    @assertTrue(allclose(out_data, expected, test_name="test_power_real32"))
-    tensor2 = tensor1 ** 0.5_real64
-    @assertTrue(allclose(out_data, expected, test_name="test_power_real64"))
-
-    ! Integer exponents, negative to also check the sign
-    expected(:,:) = in_data ** (-1)
+    ! Create another tensor as the first tensor to the power of an exponent of kind int8 using
+    ! the overloaded exponentiation operator (the exponent is negative, to also check the sign)
     tensor2 = tensor1 ** (-1_int8)
-    @assertTrue(allclose(out_data, expected, test_name="test_power_int8"))
-    tensor2 = tensor1 ** (-1_int16)
-    @assertTrue(allclose(out_data, expected, test_name="test_power_int16"))
-    tensor2 = tensor1 ** (-1_int32)
-    @assertTrue(allclose(out_data, expected, test_name="test_power_int32"))
-    tensor2 = tensor1 ** (-1_int64)
-    @assertTrue(allclose(out_data, expected, test_name="test_power_int64"))
 
     ! Check input array is unchanged by the exponentiation
     expected(:,:) = reshape([1.0, 2.0, 3.0, 4.0, 5.0, 6.0], [2, 3])
-    @assertTrue(allclose(in_data, expected, test_name="test_power_exponent_kinds_input"))
+    @assertTrue(allclose(in_data, expected, test_name="test_power_int8_input"))
 
-  end subroutine test_power_exponent_kinds
+    ! Compare the data in the tensors to the input array to the power of the exponent
+    expected(:,:) = in_data ** (-1)
+    @assertTrue(allclose(out_data, expected, test_name="test_power_int8_output"))
+
+  end subroutine test_power_int8
+
+  ! Unit test for the exponentiation operator with an exponent of kind int16
+  @test(testParameters={get_parameters_short()})
+  subroutine test_power_int16(this)
+    use ftorch_tensor, only: operator(**)
+    use, intrinsic :: iso_fortran_env, only: int16
+
+    class(TestCaseType), intent(inout) :: this
+    type(torch_tensor) :: tensor1, tensor2
+    real(wp), dimension(2,3), target :: in_data, out_data
+    real(wp), dimension(2,3) :: expected
+
+    ! Create an arbitrary input array
+    in_data(:,:) = reshape([1.0, 2.0, 3.0, 4.0, 5.0, 6.0], [2, 3])
+
+    ! Create a tensor based off the input array
+    call torch_tensor_from_array(tensor1, in_data, device_type)
+
+    ! Create another tensor based off an output array
+    call torch_tensor_from_array(tensor2, out_data, device_type)
+
+    ! Create another tensor as the first tensor to the power of an exponent of kind int16 using
+    ! the overloaded exponentiation operator (the exponent is negative, to also check the sign)
+    tensor2 = tensor1 ** (-1_int16)
+
+    ! Check input array is unchanged by the exponentiation
+    expected(:,:) = reshape([1.0, 2.0, 3.0, 4.0, 5.0, 6.0], [2, 3])
+    @assertTrue(allclose(in_data, expected, test_name="test_power_int16_input"))
+
+    ! Compare the data in the tensors to the input array to the power of the exponent
+    expected(:,:) = in_data ** (-1)
+    @assertTrue(allclose(out_data, expected, test_name="test_power_int16_output"))
+
+  end subroutine test_power_int16
+
+  ! Unit test for the exponentiation operator with an exponent of kind int32
+  @test(testParameters={get_parameters_short()})
+  subroutine test_power_int32(this)
+    use ftorch_tensor, only: operator(**)
+    use, intrinsic :: iso_fortran_env, only: int32
+
+    class(TestCaseType), intent(inout) :: this
+    type(torch_tensor) :: tensor1, tensor2
+    real(wp), dimension(2,3), target :: in_data, out_data
+    real(wp), dimension(2,3) :: expected
+
+    ! Create an arbitrary input array
+    in_data(:,:) = reshape([1.0, 2.0, 3.0, 4.0, 5.0, 6.0], [2, 3])
+
+    ! Create a tensor based off the input array
+    call torch_tensor_from_array(tensor1, in_data, device_type)
+
+    ! Create another tensor based off an output array
+    call torch_tensor_from_array(tensor2, out_data, device_type)
+
+    ! Create another tensor as the first tensor to the power of an exponent of kind int32 using
+    ! the overloaded exponentiation operator (the exponent is negative, to also check the sign)
+    tensor2 = tensor1 ** (-1_int32)
+
+    ! Check input array is unchanged by the exponentiation
+    expected(:,:) = reshape([1.0, 2.0, 3.0, 4.0, 5.0, 6.0], [2, 3])
+    @assertTrue(allclose(in_data, expected, test_name="test_power_int32_input"))
+
+    ! Compare the data in the tensors to the input array to the power of the exponent
+    expected(:,:) = in_data ** (-1)
+    @assertTrue(allclose(out_data, expected, test_name="test_power_int32_output"))
+
+  end subroutine test_power_int32
+
+  ! Unit test for the exponentiation operator with an exponent of kind int64
+  @test(testParameters={get_parameters_short()})
+  subroutine test_power_int64(this)
+    use ftorch_tensor, only: operator(**)
+    use, intrinsic :: iso_fortran_env, only: int64
+
+    class(TestCaseType), intent(inout) :: this
+    type(torch_tensor) :: tensor1, tensor2
+    real(wp), dimension(2,3), target :: in_data, out_data
+    real(wp), dimension(2,3) :: expected
+
+    ! Create an arbitrary input array
+    in_data(:,:) = reshape([1.0, 2.0, 3.0, 4.0, 5.0, 6.0], [2, 3])
+
+    ! Create a tensor based off the input array
+    call torch_tensor_from_array(tensor1, in_data, device_type)
+
+    ! Create another tensor based off an output array
+    call torch_tensor_from_array(tensor2, out_data, device_type)
+
+    ! Create another tensor as the first tensor to the power of an exponent of kind int64 using
+    ! the overloaded exponentiation operator (the exponent is negative, to also check the sign)
+    tensor2 = tensor1 ** (-1_int64)
+
+    ! Check input array is unchanged by the exponentiation
+    expected(:,:) = reshape([1.0, 2.0, 3.0, 4.0, 5.0, 6.0], [2, 3])
+    @assertTrue(allclose(in_data, expected, test_name="test_power_int64_input"))
+
+    ! Compare the data in the tensors to the input array to the power of the exponent
+    expected(:,:) = in_data ** (-1)
+    @assertTrue(allclose(out_data, expected, test_name="test_power_int64_output"))
+
+  end subroutine test_power_int64
+
+  ! Unit test for the exponentiation operator with an exponent of kind real32
+  @test(testParameters={get_parameters_short()})
+  subroutine test_power_real32(this)
+    use ftorch_tensor, only: operator(**)
+    use, intrinsic :: iso_fortran_env, only: real32
+
+    class(TestCaseType), intent(inout) :: this
+    type(torch_tensor) :: tensor1, tensor2
+    real(wp), dimension(2,3), target :: in_data, out_data
+    real(wp), dimension(2,3) :: expected
+
+    ! Create an arbitrary input array
+    in_data(:,:) = reshape([1.0, 2.0, 3.0, 4.0, 5.0, 6.0], [2, 3])
+
+    ! Create a tensor based off the input array
+    call torch_tensor_from_array(tensor1, in_data, device_type)
+
+    ! Create another tensor based off an output array
+    call torch_tensor_from_array(tensor2, out_data, device_type)
+
+    ! Create another tensor as the first tensor to the power of an exponent of kind real32 using
+    ! the overloaded exponentiation operator (the exponent is fractional)
+    tensor2 = tensor1 ** (0.5_real32)
+
+    ! Check input array is unchanged by the exponentiation
+    expected(:,:) = reshape([1.0, 2.0, 3.0, 4.0, 5.0, 6.0], [2, 3])
+    @assertTrue(allclose(in_data, expected, test_name="test_power_real32_input"))
+
+    ! Compare the data in the tensors to the input array to the power of the exponent
+    expected(:,:) = in_data ** 0.5
+    @assertTrue(allclose(out_data, expected, test_name="test_power_real32_output"))
+
+  end subroutine test_power_real32
+
+  ! Unit test for the exponentiation operator with an exponent of kind real64
+  @test(testParameters={get_parameters_short()})
+  subroutine test_power_real64(this)
+    use ftorch_tensor, only: operator(**)
+    use, intrinsic :: iso_fortran_env, only: real64
+
+    class(TestCaseType), intent(inout) :: this
+    type(torch_tensor) :: tensor1, tensor2
+    real(wp), dimension(2,3), target :: in_data, out_data
+    real(wp), dimension(2,3) :: expected
+
+    ! Create an arbitrary input array
+    in_data(:,:) = reshape([1.0, 2.0, 3.0, 4.0, 5.0, 6.0], [2, 3])
+
+    ! Create a tensor based off the input array
+    call torch_tensor_from_array(tensor1, in_data, device_type)
+
+    ! Create another tensor based off an output array
+    call torch_tensor_from_array(tensor2, out_data, device_type)
+
+    ! Create another tensor as the first tensor to the power of an exponent of kind real64 using
+    ! the overloaded exponentiation operator (the exponent is fractional)
+    tensor2 = tensor1 ** (0.5_real64)
+
+    ! Check input array is unchanged by the exponentiation
+    expected(:,:) = reshape([1.0, 2.0, 3.0, 4.0, 5.0, 6.0], [2, 3])
+    @assertTrue(allclose(in_data, expected, test_name="test_power_real64_input"))
+
+    ! Compare the data in the tensors to the input array to the power of the exponent
+    expected(:,:) = in_data ** 0.5
+    @assertTrue(allclose(out_data, expected, test_name="test_power_real64_output"))
+
+  end subroutine test_power_real64
 
 end module unittest_tensor_operator_overloads
