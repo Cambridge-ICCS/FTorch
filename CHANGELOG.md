@@ -33,6 +33,9 @@ For specific details see the [FTorch online documentation](https://cambridge-icc
 
 ### Fixed
 
+- Fixed a crash when assigning an expression that requires grad to a tensor
+  that has not been constructed, in
+  [#673](https://github.com/Cambridge-ICCS/FTorch/pull/673)
 - Made the tensor assignment operator elemental, so that assigning arrays of
   tensors copies each tensor instead of sharing (and double-freeing) the
   underlying C++ tensors, in
