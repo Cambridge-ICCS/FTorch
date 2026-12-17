@@ -35,7 +35,7 @@ jobs:
         compiler: [flang, lfortran]
         std: [f2018]
         flang_version: [21]
-        lfortran_version: [0.69.0]
+        lfortran_version: [0.71.0]
         pfunit_version: [4.24.0]
 
     # Terminate the job if it runs for more than 15 minutes
