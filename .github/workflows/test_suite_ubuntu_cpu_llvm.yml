@@ -139,8 +139,7 @@ jobs:
             -DCMAKE_CXX_COMPILER="clang++-${{ matrix.flang_version }}" \
             -DMPI_Fortran_COMPILER="${FC}" \
             -DCMAKE_INSTALL_PREFIX="${INSTALL_DIR}" \
-            -DFTORCH_BUILD_INTEGRATION_TESTS=TRUE \
-            -DFTORCH_BUILD_INTEGRATION_TESTS="${{ matrix.compiler == 'flang' }}" \
+            -DCMAKE_BUILD_TESTS=TRUE \
             -DCMAKE_PREFIX_PATH="${PREFIX}" \
             -DCMAKE_Fortran_FLAGS="${FFLAGS}" \
             -DCMAKE_SHARED_LINKER_FLAGS="${SHARED_LINKER_FLAGS}"
