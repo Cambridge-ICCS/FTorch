@@ -67,7 +67,12 @@ See our [presentations page](https://cambridge-iccs.github.io/FTorch/page/commun
 
 * CMake >= 3.18
 * Fortran 2008, C++20, and C compilers
-* [LibTorch](https://pytorch.org/cppdocs/installing.html) or [PyTorch](https://pytorch.org/)
+* [LibTorch](https://pytorch.org/cppdocs/installing.html) or [PyTorch](https://pytorch.org/) <= 2.15
+
+> [!NOTE]:
+> FTorch currently depends on TorchScript, which was removed from PyTorch in
+> version 2.16. Therefore, we require PyTorch to be at most version 2.15 until
+> we have updated to use the successor to TorchScript.
 
 ### Build and Install
 
