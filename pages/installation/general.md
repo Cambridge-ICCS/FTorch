@@ -19,7 +19,7 @@ To install FTorch requires the following to be installed on the system:
 
 - [CMake](https://cmake.org/) >= 3.18
 - Fortran (2008 standard compliant), C++ (must fully support C++20), and C compilers
-- [LibTorch](https://pytorch.org/cppdocs/installing.html)[^1] or [PyTorch](https://pytorch.org/)
+- [LibTorch](https://pytorch.org/cppdocs/installing.html)[^1] or [PyTorch](https://pytorch.org/) <= 2.15[^2]
 - TorchVision and NumPy (required for examples)
 
 For instructions on how to install PyTorch, TorchVision, and NumPy, see the
@@ -33,6 +33,11 @@ section below.
     _The minimal example provided downloads the CPU-only Linux Nightly binary.
     [Alternative versions](https://pytorch.org/get-started/locally/) to match hardware
     may be required._
+
+[^2]: 
+    _FTorch currently depends on TorchScript, which was removed from PyTorch in
+    version 2.16. Therefore, we require PyTorch to be at most version 2.15 until
+    we have updated to use the successor to TorchScript._
 
 #### Python dependencies
 
