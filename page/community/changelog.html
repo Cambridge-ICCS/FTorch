@@ -182,6 +182,9 @@ For specific details see the <a href="https://cambridge-iccs.github.io/FTorch/pa
 <h3 id="removed">Removed</h3>
 <h3 id="fixed">Fixed</h3>
 <ul>
+<li>Fixed <code>pt2ts --test</code> comparing outputs by exact equality, which rejected
+  correctly traced and frozen models, in
+  <a href="https://github.com/Cambridge-ICCS/FTorch/pull/666">#666</a></li>
 <li>Fixed a crash when assigning an expression that requires grad to a tensor
   that has not been constructed, in
   <a href="https://github.com/Cambridge-ICCS/FTorch/pull/673">#673</a></li>
