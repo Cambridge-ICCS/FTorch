@@ -7,9 +7,6 @@ program inference
   use ftorch, only : torch_model, torch_tensor, torch_kCPU, torch_delete, &
                      torch_tensor_from_array, torch_model_load, torch_model_forward
 
-  ! Import our tools module for testing utils
-  use ftorch_test_utils, only : assert_allclose
-
   implicit none
 
   integer, parameter :: wp = sp
