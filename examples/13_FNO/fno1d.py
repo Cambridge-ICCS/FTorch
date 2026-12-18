@@ -244,8 +244,8 @@ if __name__ == "__main__":
     # Save the model in PyTorch format
     torch.save(model.state_dict(), f"pytorch_fno_model_{device_type}.pt")
 
-    # Create an arbitrary input tensor and save it in PyTorch format
-    input_tensor = torch.Tensor([0.0, 1.0, 2.0, 3.0, 4.0]).to(device_type)
+    # Create an arbitrary input tensor of shape (batch, x, channels) and save it
+    input_tensor = torch.rand(1, 32, 2).to(device_type)
     torch.save(input_tensor, f"pytorch_fno_input_tensor_{device_type}.pt")
 
     # Propagate the input tensor through the model
@@ -253,10 +253,11 @@ if __name__ == "__main__":
         output_tensor = model(input_tensor).to("cpu")
     print(f"Model output: {output_tensor}")
 
-    # Perform a basic check of the model output
-    if not torch.allclose(output_tensor, 2 * input_tensor):
+    # Perform a basic check of the model output shape
+    expected_shape = (1, 32, 1)
+    if tuple(output_tensor.shape) != expected_shape:
         result_error = (
-            f"result:\n{output_tensor}\ndoes not match expected value:\n"
-            f"{2 * input_tensor}"
+            f"result shape {tuple(output_tensor.shape)} does not match "
+            f"expected shape {expected_shape}"
         )
         raise ValueError(result_error)
