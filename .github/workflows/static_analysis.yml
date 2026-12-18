@@ -7,7 +7,7 @@ on:
   push:
     branches: [ "main" ]
 
-  # Triggers the workflow on pushes to open pull requests to main with documentation changes
+  # Triggers the workflow on pushes to open pull requests with code changes
   pull_request:
     paths:
       - '.github/workflows/*.yml'
