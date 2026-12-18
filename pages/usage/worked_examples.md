@@ -99,3 +99,8 @@ examples to fit a simple model to data.
 demonstrates how to permute tensor dimensions when constructing tensors from
 Fortran arrays using the `permute_dims` argument. It covers carefully how to use this
 option, and the relationship between Fortran column-major and Torch row-major memory layout.
+
+#### 13) FNO
+
+[This worked example](https://github.com/Cambridge-ICCS/FTorch/tree/main/examples/13_FNO)
+demonstrates how to work with a Fourier Neural Operator (FNO) in FTorch.
