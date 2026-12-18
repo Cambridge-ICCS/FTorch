@@ -97,86 +97,59 @@ def train(
     return model
 
 
-def validate() -> None:
+def validate(model: nn.Module) -> None:
     """
-    Validate the FNO1d model by loading it and performing a forward pass.
+    Validate the FNO1d model by performing a forward pass on fresh data.
 
-    This function loads the trained model, generates fresh test data,
-    performs a forward pass, and evaluates the accuracy of the prediction.
-    It also plots the true and predicted sine waves.
+    This function generates test data, performs a forward pass, and evaluates
+    the accuracy of the prediction. It also plots the true and predicted sine
+    waves.
 
+    Parameters
+    ----------
+    model : torch.nn.Module
+        The trained FNO1d model.
     """
-    # Load trained model
-    loaded_model = FNO1d()
-    loaded_model = torch.jit.load("pytorch_fno_model_cpu.pt")
-    # model.load_state_dict(torch.load("pytorch_fno_model_cpu.pt"))
-    loaded_model.eval()
+    model.eval()
 
     # Generate fresh test data
     test_input, grid, test_target = generate_sine_data(batch_size=1, size_x=32)
 
-    # Forward pass
     with torch.no_grad():
         input_batch = torch.cat((test_input, grid), dim=-1)
-        test_pred = loaded_model(input_batch)
+        test_pred = model(input_batch)
 
-        # Evaluate accuracy
-        mse_loss = nn.MSELoss()
-        test_loss = mse_loss(test_pred, test_target)
-
+        test_loss = nn.MSELoss()(test_pred, test_target)
         print(f"Test MSE Loss: {test_loss.item():.6f}")
-        # Plot to visualize
-        x = np.linspace(0, 1, 32)
-        plt.plot(
-            grid.squeeze().numpy(), test_target.squeeze().numpy(), label="True sin(2πx)"
-        )
-        plt.scatter(
-            grid.squeeze().numpy(), test_pred.squeeze().numpy(), label="Predicted"
-        )
-        plt.legend()
-        plt.title("Sine Wave Prediction")
-        plt.savefig("train_fno1d.png")
 
-        plt.show()
-        # Check if prediction is accurate
-        threshold = 1e-3
-        if test_loss.item() >= threshold:
-            raise ValueError("Test failed: Prediction not accurate.")  # noqa: EM101
-        else:
-            print("Test passed: Predicted sine wave accurately!")
+    # Plot to visualize
+    plt.plot(
+        grid.squeeze().numpy(), test_target.squeeze().numpy(), label="True sin(2πx)"
+    )
+    plt.scatter(grid.squeeze().numpy(), test_pred.squeeze().numpy(), label="Predicted")
+    plt.legend()
+    plt.title("Sine Wave Prediction")
+    plt.savefig("train_fno1d.png")
+
+    # Check if prediction is accurate
+    threshold = 1e-3
+    if test_loss.item() >= threshold:
+        accuracy_error = "Test failed: Prediction not accurate."
+        raise ValueError(accuracy_error)
+    print("Test passed: Predicted sine wave accurately!")
 
 
 if __name__ == "__main__":
-    # Train and evaluate the FNO1d model.
-
-    # Training and evaluation of the FNO1d model on a sine wave dataset.
-    # The model is trained for 100 epochs, and the loss is printed every 10 epochs.
+    # Train the FNO1d model on a sine wave dataset and evaluate it.
     model = FNO1d()
     model = model.float()
     optimizer = optim.Adam(model.parameters(), lr=1e-3)
     loss_fn = nn.MSELoss()
 
     model = train(model, optimizer, loss_fn)
-    model.eval()
-    validate()
+    validate(model)
 
-    # Either save the model as a TorchScript or state_dict.
-
-    # We can go from TorchScript directly to fno1d_infer_python.py
-    # Save trained model (TorchScript)
-    model.eval()
-    scripted_model = torch.jit.script(model)
-    model_path = "saved_fno1d_model_cpu.pt"
-    scripted_model.save(model_path)
-
-    # We can go from TorchScript to state_dict for compatibility with pt2ts.py
-    # and then to fno1d_infer_python.py
-
-    # uncomment the following if using pt2ts.py
-    # Save trained model (state_dict)
-    # model_path = "fno1d_sine_state_dict.pt"
-    # torch.save(model.state_dict(), model_path)
-    # print(f"Saved trained model to {model_path}")
-
-    # Evaluate the model
-    validate()
+    # Save the trained model (state_dict) and an example input for pt2ts
+    torch.save(model.state_dict(), "pytorch_fno_model_cpu.pt")
+    x, grid, _ = generate_sine_data(batch_size=1, size_x=32)
+    torch.save(torch.cat((x, grid), dim=-1), "pytorch_fno_input_tensor_cpu.pt")
