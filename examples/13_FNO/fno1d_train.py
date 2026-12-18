@@ -21,8 +21,8 @@ def generate_sine_data(
 
     Creates data of size <batch_size> for training and testing the FNO1d model.
     The data consists of a grid of points and their corresponding sine values.
-    Copied for stability purposes. The task is trivial, but aim is not to solve a
-    challenging FNO problem, but to test the FTorch pipeline.
+    The task is deliberately trivial: the aim is not to solve a challenging FNO
+    problem, but to demonstrate the FTorch pipeline.
 
 
     Parameters
@@ -130,6 +130,7 @@ def validate(model: nn.Module) -> None:
     plt.legend()
     plt.title("Sine Wave Prediction")
     plt.savefig("train_fno1d.png")
+    plt.close()
 
     # Check if prediction is accurate
     threshold = 1e-3
@@ -141,6 +142,7 @@ def validate(model: nn.Module) -> None:
 
 if __name__ == "__main__":
     # Train the FNO1d model on a sine wave dataset and evaluate it.
+    torch.manual_seed(0)  # for reproducibility
     model = FNO1d()
     model = model.float()
     optimizer = optim.Adam(model.parameters(), lr=1e-3)

@@ -1,6 +1,7 @@
 """Load saved FNO1d to TorchScript and run inference example."""
 
 import os
+from typing import Tuple
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -8,7 +9,9 @@ import torch
 from fno1d_train import generate_sine_data
 
 
-def deploy(saved_model: str, device: str, batch_size: int = 1) -> torch.Tensor:
+def deploy(
+    saved_model: str, device: str, batch_size: int = 1
+) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
     """
     Load TorchScript FNO1d and run inference with example Tensor.
 
@@ -25,6 +28,10 @@ def deploy(saved_model: str, device: str, batch_size: int = 1) -> torch.Tensor:
     -------
     output : torch.Tensor
         result of running inference on model with example Tensor input
+    grid_tensor : torch.Tensor
+        grid of x-values used for the input
+    target_tensor : torch.Tensor
+        expected output, sin(2πx)
     """
     input_tensor, grid_tensor, target_tensor = generate_sine_data(
         batch_size=batch_size, size_x=32
@@ -45,7 +52,7 @@ def deploy(saved_model: str, device: str, batch_size: int = 1) -> torch.Tensor:
         # from, so we don't need to manually transfer the model to the GPU
         model = torch.jit.load(saved_model)
         input_tensor_gpu = input_example.to(torch.device("cuda"))
-        output_gpu = model.forward(input_tensor_gpu)
+        output_gpu = model(input_tensor_gpu)
         output = output_gpu.to(torch.device("cpu"))
 
     else:
@@ -85,7 +92,6 @@ if __name__ == "__main__":
     # Compute absolute error
     error = np.abs(pred_vals - target_tensor.squeeze().numpy())
 
-    print(error * 1000)
     # Total error
     total_error = np.sum(error)
 
@@ -94,7 +100,8 @@ if __name__ == "__main__":
     if total_error < tol_sum:
         print(f"Total absolute error = {total_error:.6f} — within tolerance.")
     else:
-        print(f"Total absolute error = {total_error:.6f} — exceeds tolerance!")
+        tolerance_error = f"Total absolute error = {total_error:.6f} exceeds tolerance!"
+        raise ValueError(tolerance_error)
 
     plt.plot(
         grid_tensor.squeeze().numpy(),

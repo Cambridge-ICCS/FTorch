@@ -149,7 +149,8 @@ class FNO1d(nn.Module):
         Parameters
         ----------
         u : torch.Tensor
-            (batch, x, channels=time_history)
+            (batch, x, channels=time_history + 1), i.e. the
+            time history plus the grid coordinate
 
         Returns
         -------
