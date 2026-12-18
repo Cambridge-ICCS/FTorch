@@ -64,8 +64,6 @@ program inference
   ! Infer
   call torch_model_forward(model, in_tensors, out_tensors)
 
-  ! write (*,*) out_data(:)
-
   allocate(x_vals(32), true_sine(32), error(32))
 
   ! Create grid

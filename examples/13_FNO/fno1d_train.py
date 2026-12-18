@@ -4,12 +4,11 @@ Train and test a Fourier Neural Operator (FNO) on a sine wave dataset.
 It includes data generation, model training, evaluation, and visualization.
 """
 
-from typing import Optional, Tuple
+from typing import Tuple
 
 import matplotlib.pyplot as plt
 import numpy as np
 import torch
-import torch.nn.functional as F
 from fno1d import FNO1d
 from torch import nn, optim
 
@@ -55,75 +54,6 @@ def generate_sine_data(
     return input_tensor, grid_tensor, target_tensor
 
 
-def generate_parametric_sine_data(
-    batch_size: int = 32,
-    size_x: int = 32,
-    random_x: bool = False,
-    seed: Optional[int] = None,
-) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
-    """
-    Generate a batch of sine waves with varying amplitude, frequency, and phase.
-
-    The data consists of a grid of points and their corresponding sine values.
-    The aim is train the network on a variety of sine waves with different parameters.
-    The x-values can be either random or evenly spaced. Evenly spaced x-values are
-    recommended.
-
-    Parameters
-    ----------
-    batch_size : int
-        Number of sine functions to generate.
-    size_x : int
-        Number of spatial points per sample.
-    random_x : bool
-        If True, use random (sorted) x-points per sample. Otherwise use linspace.
-    seed : int or None
-        Random seed for reproducibility.
-
-    Returns
-    -------
-    dummy : torch.Tensor
-        Dummy input of shape (batch_size, size_x, 1)
-    grid : torch.Tensor
-        x-values of shape (batch_size, size_x, 1)
-    target : torch.Tensor
-        Target u(x) = A * sin(2π * f * x + φ), shape (batch_size, size_x, 1)
-    """
-    rng = np.random.default_rng(seed)
-
-    dummy_batch = []
-    grid_batch = []
-    target_batch = []
-
-    for _ in range(batch_size):
-        # Generate grid
-        if random_x:
-            x = np.sort(rng.uniform(0, 1, size_x))
-        else:
-            x = np.linspace(0, 1, size_x)
-
-        # Generate sine parameters
-        A = rng.uniform(0.5, 1.5)
-        f = rng.uniform(1.0, 3.0)
-        phi = rng.uniform(0, 2 * np.pi)
-
-        y = A * np.sin(2 * np.pi * f * x + phi)
-
-        x_tensor = torch.tensor(x, dtype=torch.float32).view(1, size_x, 1)
-        y_tensor = torch.tensor(y, dtype=torch.float32).view(1, size_x, 1)
-        dummy_tensor = torch.zeros_like(x_tensor)
-
-        grid_batch.append(x_tensor)
-        target_batch.append(y_tensor)
-        dummy_batch.append(dummy_tensor)
-
-    dummy = torch.cat(dummy_batch, dim=0)  # (batch_size, size_x, 1)
-    grid = torch.cat(grid_batch, dim=0)
-    target = torch.cat(target_batch, dim=0)
-
-    return dummy, grid, target
-
-
 def train(
     model: nn.Module, optimizer: optim.Optimizer, loss_fn: nn.Module
 ) -> nn.Module:
@@ -160,8 +90,6 @@ def train(
         optimizer.zero_grad()
         loss.backward()
         optimizer.step()
-
-        print(f"Epoch {epoch}, Loss: {loss.item():.6f}")
 
         if epoch % 10 == 0:
             print(f"Epoch {epoch}, Loss: {loss.item():.6f}")
