@@ -427,7 +427,7 @@
 <a id="ln-270" name="ln-270" href="#ln-270"></a><span class="cm"> * Overloads the exponentiation operator for a Torch Tensor and an integer exponent</span>
 <a id="ln-271" name="ln-271" href="#ln-271"></a><span class="cm"> * @param output Tensor</span>
 <a id="ln-272" name="ln-272" href="#ln-272"></a><span class="cm"> * @param Tensor to take the power of</span>
-<a id="ln-273" name="ln-273" href="#ln-273"></a><span class="cm"> * @param integer exponent</span>
+<a id="ln-273" name="ln-273" href="#ln-273"></a><span class="cm"> * @param pointer to the integer exponent, as int64_t</span>
 <a id="ln-274" name="ln-274" href="#ln-274"></a><span class="cm"> */</span>
 <a id="ln-275" name="ln-275" href="#ln-275"></a><span class="n">EXPORT_C</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">torch_tensor_power_int</span><span class="p">(</span><span class="n">torch_tensor_t</span><span class="w"> </span><span class="n">output</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">torch_tensor_t</span><span class="w"> </span><span class="n">tensor</span><span class="p">,</span>
 <a id="ln-276" name="ln-276" href="#ln-276"></a><span class="w">                                     </span><span class="k">const</span><span class="w"> </span><span class="n">torch_int_t</span><span class="w"> </span><span class="n">exponent</span><span class="p">);</span>
@@ -437,7 +437,7 @@
 <a id="ln-280" name="ln-280" href="#ln-280"></a><span class="cm"> * exponent</span>
 <a id="ln-281" name="ln-281" href="#ln-281"></a><span class="cm"> * @param output Tensor</span>
 <a id="ln-282" name="ln-282" href="#ln-282"></a><span class="cm"> * @param Tensor to take the power of</span>
-<a id="ln-283" name="ln-283" href="#ln-283"></a><span class="cm"> * @param floating point exponent</span>
+<a id="ln-283" name="ln-283" href="#ln-283"></a><span class="cm"> * @param pointer to the floating point exponent, as double</span>
 <a id="ln-284" name="ln-284" href="#ln-284"></a><span class="cm"> */</span>
 <a id="ln-285" name="ln-285" href="#ln-285"></a><span class="n">EXPORT_C</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">torch_tensor_power_float</span><span class="p">(</span><span class="n">torch_tensor_t</span><span class="w"> </span><span class="n">output</span><span class="p">,</span>
 <a id="ln-286" name="ln-286" href="#ln-286"></a><span class="w">                                       </span><span class="k">const</span><span class="w"> </span><span class="n">torch_tensor_t</span><span class="w"> </span><span class="n">tensor</span><span class="p">,</span>

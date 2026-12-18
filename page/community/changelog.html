@@ -182,6 +182,9 @@ For specific details see the <a href="https://cambridge-iccs.github.io/FTorch/pa
 <h3 id="removed">Removed</h3>
 <h3 id="fixed">Fixed</h3>
 <ul>
+<li>Fixed the overloaded <code>**</code> operator for exponents of kind <code>int8</code>, <code>int16</code>,
+  <code>int64</code> and <code>real64</code>, which were read with the wrong C type in
+  <a href="https://github.com/Cambridge-ICCS/FTorch/pull/662">#662</a></li>
 <li>Fixed <code>pt2ts --test</code> crashing with <code>IndexError</code> for traced (frozen) and
   parameter-free models in
   <a href="https://github.com/Cambridge-ICCS/FTorch/pull/665">#665</a></li>

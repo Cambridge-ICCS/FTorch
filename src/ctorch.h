@@ -270,7 +270,7 @@ EXPORT_C void torch_tensor_divide(torch_tensor_t output, const torch_tensor_t te
  * Overloads the exponentiation operator for a Torch Tensor and an integer exponent
  * @param output Tensor
  * @param Tensor to take the power of
- * @param integer exponent
+ * @param pointer to the integer exponent, as int64_t
  */
 EXPORT_C void torch_tensor_power_int(torch_tensor_t output, const torch_tensor_t tensor,
                                      const torch_int_t exponent);
@@ -280,7 +280,7 @@ EXPORT_C void torch_tensor_power_int(torch_tensor_t output, const torch_tensor_t
  * exponent
  * @param output Tensor
  * @param Tensor to take the power of
- * @param floating point exponent
+ * @param pointer to the floating point exponent, as double
  */
 EXPORT_C void torch_tensor_power_float(torch_tensor_t output,
                                        const torch_tensor_t tensor,
