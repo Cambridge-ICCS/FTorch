@@ -4,7 +4,7 @@ program inference
   use, intrinsic :: iso_fortran_env, only : sp => real32
 
   ! Import our library for interfacing with PyTorch
-  use ftorch, only : torch_model, torch_tensor, torch_kCPU, torch_delete, &
+  use ftorch, only : torch_model, torch_tensor, torch_kCPU, &
                      torch_tensor_from_array, torch_model_load, torch_model_forward
 
   implicit none
@@ -15,7 +15,6 @@ program inference
   integer, parameter :: in_shape(in_dims) = [1, 32, 2]
   integer, parameter :: out_dims = 3
   integer, parameter :: out_shape(out_dims) = [1, 32, 1]
-  real(wp), parameter :: tol = 0.05
 
   integer :: num_args, ix, i
   character(len=128), dimension(:), allocatable :: args
@@ -24,7 +23,8 @@ program inference
   real(wp), allocatable, dimension(:,:,:), target:: in_data
   real(wp), allocatable, dimension(:,:,:), target:: out_data
   real(wp), allocatable :: x_vals(:), true_sine(:), error(:)
-  real(wp), parameter :: tol_sum = 0.2
+  real(wp), parameter :: tol_sum = 0.2_wp
+  real(wp), parameter :: pi = 3.14159265_wp
   real(wp) :: total_error
 
   ! Set up Torch data structures
@@ -45,11 +45,19 @@ program inference
 
   allocate(in_data(in_shape(1), in_shape(2), in_shape(3)))
   allocate(out_data(out_shape(1), out_shape(2), out_shape(3)))
+  allocate(x_vals(32))
 
+  ! Create grid
+  x_vals = [(real(i-1) / 31.0_wp, i=1,32)]
+
+  ! Set input data
   do i = 1, 32
-    in_data(1, i, 1) = 0.0                          ! dummy input
-    in_data(1, i, 2) = real(i - 1) / real(31)       ! grid input: linspace
+    in_data(1, i, 1) = 0.0_wp    ! dummy input
+    in_data(1, i, 2) = x_vals(i) ! grid input: linspace
   end do
+
+  ! Check shape of in_tensors
+  print *, "Input array shape: ", shape(in_data)
 
   ! Create Torch input/output tensors from the above arrays
   call torch_tensor_from_array(in_tensors(1), in_data, torch_kCPU)
@@ -58,19 +66,13 @@ program inference
   ! Load ML model
   call torch_model_load(model, args(1), torch_kCPU)
 
-  ! Check shape of in_tensors
-  print *, "Input array shape: ", shape(in_data)
-
   ! Infer
   call torch_model_forward(model, in_tensors, out_tensors)
 
-  allocate(x_vals(32), true_sine(32), error(32))
-
-  ! Create grid
-  x_vals = [(real(i-1)/31.0, i=1,32)]
+  allocate(true_sine(32), error(32))
 
   ! Compute true sine values
-  true_sine = sin(2.0 * 3.14159265 * x_vals)
+  true_sine = sin(2.0_wp * pi * x_vals)
 
   ! Compute absolute error
   error = abs(out_data(1, :, 1) - true_sine)
