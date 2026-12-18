@@ -66,7 +66,7 @@ if(CMAKE_BUILD_TESTS)
   add_test(
     NAME example_fno_fno1d_infer_fortran
     COMMAND
-      simplenet_infer_fortran
+      fno1d_infer_fortran
       ${PROJECT_BINARY_DIR}/torchscript_fno_model_cpu.pt
       # Command line argument: model file
     WORKING_DIRECTORY ${PROJECT_BINARY_DIR})
