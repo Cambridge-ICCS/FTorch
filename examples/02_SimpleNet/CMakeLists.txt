@@ -15,7 +15,7 @@ if(NOT CMAKE_BUILD_TYPE)
 endif()
 
 if(CMAKE_BUILD_TESTS)
-  find_package(FTorch QUIET)
+  find_package(FTorch 2 QUIET)
 else()
   find_package(FTorch REQUIRED)
 endif()

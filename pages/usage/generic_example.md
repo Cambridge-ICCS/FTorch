@@ -125,7 +125,11 @@ find_package(FTorch REQUIRED)
 target_link_libraries( <executable> PRIVATE FTorch::ftorch )
 message(STATUS "Building with Fortran PyTorch coupling")
 ```
-and using the `-DCMAKE_PREFIX_PATH=</path/to/install/location>` flag when running CMake.  
+and using the `-DCMAKE_PREFIX_PATH=</path/to/install/location>` flag when running CMake.
+
+If the installation includes `FTorchConfigVersion.cmake`, you can request a
+specific major version. For example, `find_package(FTorch 2 REQUIRED)` accepts
+FTorch 2.x releases.
 
 @note
 _If you used the `CMAKE_INSTALL_PREFIX` argument when
