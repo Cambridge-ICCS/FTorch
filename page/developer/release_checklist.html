@@ -194,7 +194,13 @@ consistently and correctly.</p>
 </ol>
 </li>
 <li>Update the <code>CMakeLists.txt</code><ol>
-<li>Change <code>set(PACKAGE_VERSION X.Y.Z)</code></li>
+<li>Change <code>set(PACKAGE_VERSION X.Y.Z)</code><ol>
+<li>Note: The CMake package version file <code>FTorchConfigVersion.cmake</code> is generated
+   from the main <code>CMakeLists</code> at configure time so does not require changes.</li>
+<li>On major version changes, update the version requested by the
+   CMake version test (<code>test/cmake/version</code>).</li>
+</ol>
+</li>
 <li>Add the <code>CMakeLists.txt</code> to the git staging index</li>
 </ol>
 </li>

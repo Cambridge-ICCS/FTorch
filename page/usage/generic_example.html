@@ -259,7 +259,11 @@ file to find the FTorch installation and link it to the executable.</p>
 <span class="nb">message</span><span class="p">(</span><span class="s">STATUS</span><span class="w"> </span><span class="s2">"Building with Fortran PyTorch coupling"</span><span class="p">)</span>
 </code></pre></div>
 
-<p>and using the <code>-DCMAKE_PREFIX_PATH=&lt;/path/to/install/location&gt;</code> flag when running CMake.  </p>
+<p>and using the <code>-DCMAKE_PREFIX_PATH=&lt;/path/to/install/location&gt;</code> flag when running CMake.</p>
+<p>FTorch also installs a CMake package version file
+(<code>lib/cmake/FTorch/FTorchConfigVersion.cmake</code>), so you can request a compatible
+major version. For example, <code>find_package(FTorch 2 REQUIRED)</code> accepts any
+FTorch 2.x release.</p>
 <div class="alert alert-info">
 <p class="alert-title h4">Note</p>
 <p><em>If you used the <code>CMAKE_INSTALL_PREFIX</code> argument when
