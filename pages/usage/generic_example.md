@@ -127,9 +127,10 @@ message(STATUS "Building with Fortran PyTorch coupling")
 ```
 and using the `-DCMAKE_PREFIX_PATH=</path/to/install/location>` flag when running CMake.
 
-If the installation includes `FTorchConfigVersion.cmake`, you can request a
-specific major version. For example, `find_package(FTorch 2 REQUIRED)` accepts
-FTorch 2.x releases.
+FTorch also installs a CMake package version file
+(`lib/cmake/FTorch/FTorchConfigVersion.cmake`), so you can request a compatible
+major version. For example, `find_package(FTorch 2 REQUIRED)` accepts any
+FTorch 2.x release.
 
 @note
 _If you used the `CMAKE_INSTALL_PREFIX` argument when

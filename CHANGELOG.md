@@ -12,7 +12,8 @@ For specific details see the [FTorch online documentation](https://cambridge-icc
 ### Added
 
 - Installed a CMake package version file so consumers can request a compatible
-  FTorch version with `find_package`.
+  FTorch version with `find_package` in
+  [#677](https://github.com/Cambridge-ICCS/FTorch/pull/677)
 - Pinned to PyTorch version 2.15 to keep TorchScript in
   [#675](https://github.com/Cambridge-ICCS/FTorch/pull/675)
 - Added CI test suite workflows using the Nvidia compiler (both CPU and CUDA)
