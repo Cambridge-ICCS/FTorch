@@ -37,6 +37,8 @@ consistently and correctly.
     1. Change `set(PACKAGE_VERSION X.Y.Z)`
         1. Note: The CMake package version file `FTorchConfigVersion.cmake` is generated
            from the main `CMakeLists` at configure time so does not require changes.
+        1. On major version changes, update the version requested by the
+           CMake version test (`test/cmake/version`).
     1. Add the `CMakeLists.txt` to the git staging index
 1. Update the `pyproject.toml`
     1. Change `version = "X.Y.Z"`

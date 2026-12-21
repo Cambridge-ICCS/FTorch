@@ -19,6 +19,16 @@ verify that FTorch is working as expected in those cases.
 Currently, only a subset of the examples have been implemented as integration
 tests.
 
+
+## CMake tests
+
+The `cmake` subdirectory contains simple CMake checks that can be performed to verify
+a valid build that works as expected.
+
+Note that these are not run as part of a test suite, but are included in CI.
+Instructions to run locally are in the enclosed README.
+
+
 ## Building
 
 To build with testing enabled, add the flag

@@ -165,6 +165,12 @@ jobs:
           cmake --build .
           cmake --install .
 
+      - name: Check installed package version request
+        run: |
+          # Test that find_package works with specific version requests against ConfigVersion.cmake
+          cmake -S test/cmake/version -B /tmp/ftorch-consumer \
+            -DCMAKE_PREFIX_PATH="/tmp/ftorch-install"
+
       - name: Check pkg-config file
         run: |
           # pkg-config looks in the `build` directory for libraries
