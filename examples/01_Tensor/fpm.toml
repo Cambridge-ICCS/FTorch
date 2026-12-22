@@ -11,4 +11,4 @@ main = "tensor_manipulation.f90"
 
 [dependencies]
 FTorch.git = "https://github.com/Cambridge-ICCS/FTorch"
-FTorch.rev = "6c37f17e20f7f4e37c5243478f1655ee530ac65b"
+FTorch.rev = "24640cc94bd10c6a6c22ecdd2588453eea8c9b8b"
