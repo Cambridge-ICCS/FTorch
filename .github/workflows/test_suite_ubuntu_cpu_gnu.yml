@@ -170,7 +170,7 @@ jobs:
             --verbose
 
       - name: Check installed package version request
-        if: ${{ matrix.build_system == cmake }}
+        if: ${{ matrix.build_system == 'cmake' }}
         run: |
           # Test that find_package works with specific version requests against ConfigVersion.cmake
           cmake -S test/cmake/version -B /tmp/ftorch-consumer \
