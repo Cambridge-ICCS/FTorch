@@ -35,7 +35,8 @@ jobs:
         compiler: [flang, lfortran]
         std: [f2018]
         flang_version: [21]
-        lfortran_version: [0.71.0]
+        # pFUnit's gFTL dependencies hit a regression in 0.71.0 (lfortran/lfortran#20912)
+        lfortran_version: [0.70.1]
         pfunit_version: [4.24.0]
 
     # Terminate the job if it runs for more than 15 minutes
