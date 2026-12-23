@@ -298,11 +298,14 @@ torch_tensor_t torch_from_blob(void *data, int ndim, const int64_t *shape,
     // NOTE: Do not pass device TensorOptions since this would cause torch::from_blob
     //       to expect data to reside on the host device_type, which is not case if
     //       device_type is a GPU device (see #365)
-    auto options = torch::TensorOptions()
-                       .dtype(get_libtorch_dtype(dtype))
-                       .requires_grad(requires_grad);
+    // NOTE: requires_grad is set after moving to the device rather than in the
+    //       TensorOptions. Otherwise, for a GPU device, the returned tensor would be
+    //       the result of a differentiable copy from the host tensor rather than a
+    //       leaf, so gradients would accumulate on the discarded host tensor.
+    auto options = torch::TensorOptions().dtype(get_libtorch_dtype(dtype));
     *tensor = torch::from_blob(data, vshape, vstrides, options)
                   .to(get_libtorch_device(device_type, device_index));
+    tensor->requires_grad_(requires_grad);
 
   } catch (const torch::Error &e) {
     ctorch_error(e.msg(), [&]() { delete tensor; });
