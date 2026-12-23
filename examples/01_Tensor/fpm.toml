@@ -1,0 +1,13 @@
+name = "Tensor"
+
+[fortran]
+implicit-external = true
+implicit-typing = true
+
+[[executable]]
+name = "tensor_manipulation"
+source-dir = "."
+main = "tensor_manipulation.f90"
+
+[dependencies]
+FTorch.path = "../.."

@@ -42,7 +42,7 @@ permissions: {}
 # Workflow run - one or more jobs that can run sequentially or in parallel
 jobs:
   test-suite:
-    name: gfortran ${{ matrix.gcc_version }}, ${{ matrix.std }}
+    name: gfortran ${{ matrix.gcc_version }}, ${{ matrix.std }}, ${{ matrix.build_system }}
     # The type of runner that the job will run on
     # ubuntu-26.04's OpenMPI Fortran modules are built with gfortran-16;
     # gfortran 11-14 cannot read them, so run those jobs on ubuntu-24.04
@@ -50,6 +50,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        build_system: [cmake, fpm]
         std: ["f2008", "f2018"]
         gcc_version: [11, 12, 13, 14, 15, 16]
         pfunit_version: ["4.18.2"]
@@ -106,6 +107,7 @@ jobs:
           sudo apt install -y openmpi-bin openmpi-common libopenmpi-dev
 
       - name: Install pFUnit
+        if: ${{ matrix.build_system == 'cmake' }}
         run: |
           # NOTE: version pin needed because version appears in install path
           git clone -b "v${{ matrix.pfunit_version }}" https://github.com/Goddard-Fortran-Ecosystem/pFUnit.git
@@ -118,7 +120,8 @@ jobs:
             -DSKIP_OPENMP=YES
           make -j 4 install
 
-      - name: Build FTorch
+      - name: Build FTorch with CMake
+        if: ${{ matrix.build_system == 'cmake' }}
         env:
           FORTRAN_STANDARD: ${{ matrix.std }}
         run: |
@@ -148,13 +151,35 @@ jobs:
           cmake --build .
           cmake --install .
 
+      - name: Build FTorch with fpm
+        if: ${{ matrix.build_system == 'fpm' }}
+        env:
+          FORTRAN_STANDARD: ${{ matrix.std }}
+        run: |
+          . ftorch/bin/activate
+          # Workaround for PyTorch 2.15 which bundles its own libgfortran:
+          export LD_PRELOAD=$(gfortran -print-file-name=libgfortran.so.5)
+          VN=$(python -c "import sys; print('.'.join(sys.version.split('.')[:2]))")
+          export Torch_DIR=${VIRTUAL_ENV}/lib/python${VN}/site-packages/torch
+          fpm build \
+            --profile debug \
+            --compiler gfortran \
+            --c-compiler gcc \
+            --cxx-compiler g++ \
+            --flag "-std=${FORTRAN_STANDARD}" \
+            --cxx-flag "-I${Torch_DIR}/include -I${Torch_DIR}/include/torch/csrc/api/include" \
+            --link-flag "-L${Torch_DIR}/lib" \
+            --verbose
+
       - name: Check installed package version request
+        if: ${{ matrix.build_system == 'cmake' }}
         run: |
           # Test that find_package works with specific version requests against ConfigVersion.cmake
           cmake -S test/cmake/version -B /tmp/ftorch-consumer \
             -DCMAKE_PREFIX_PATH="/tmp/ftorch-install"
 
       - name: Check pkg-config file
+        if: ${{ matrix.build_system == 'cmake' }}
         run: |
           # pkg-config looks in the `build` directory for libraries
           export PKG_CONFIG_PATH=${PKG_CONFIG_PATH}:build
@@ -195,6 +220,7 @@ jobs:
           fi
 
       - name: Run Fortran unit tests
+        if: ${{ matrix.build_system == 'cmake' }}
         run: |
           . ftorch/bin/activate
           # Workaround for PyTorch 2.15 which bundles its own libgfortran:
@@ -203,11 +229,13 @@ jobs:
           ctest --verbose --tests-regex unit
 
       - name: Run Python unit tests
+        if: ${{ matrix.build_system == 'cmake' }}
         run: |
           . ftorch/bin/activate
           pytest --verbose test/ftorch_utils
 
       - name: Run integration tests
+        if: ${{ matrix.build_system == 'cmake' }}
         run: |
           . ftorch/bin/activate
           # Workaround for PyTorch 2.15 which bundles its own libgfortran:
@@ -216,7 +244,35 @@ jobs:
           ctest --verbose --tests-regex example
 
         # Check that we can successfully build and run an example outside the main FTorch build process
-      - name: Standalone SimpleNet example
+      - name: Standalone SimpleNet example with CMake
+        if: ${{ matrix.build_system == 'cmake' }}
+        env:
+          FORTRAN_STANDARD: ${{ matrix.std }}
+        run: |
+          . ftorch/bin/activate
+          # Workaround for PyTorch 2.15 which bundles its own libgfortran:
+          export LD_PRELOAD=$(gfortran -print-file-name=libgfortran.so.5)
+          VN=$(python -c "import sys; print('.'.join(sys.version.split('.')[:2]))")
+          export Torch_DIR="${VIRTUAL_ENV}/lib/python${VN}/site-packages/torch"
+          export FTORCH_INSTALL_DIR="/tmp/ftorch-install"
+          export EXAMPLE_BUILD_DIR="examples/02_SimpleNet/build"
+          mkdir "${EXAMPLE_BUILD_DIR}"
+          cd "${EXAMPLE_BUILD_DIR}"
+          cmake .. \
+            -DPython_EXECUTABLE="$(which python)" \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_C_COMPILER=gcc \
+            -DCMAKE_CXX_COMPILER=g++ \
+            -DCMAKE_Fortran_COMPILER=gfortran \
+            -DMPI_Fortran_COMPILER=mpif90 \
+            -DCMAKE_PREFIX_PATH="${FTORCH_INSTALL_DIR};${Torch_DIR}" \
+            -DCMAKE_BUILD_TESTS=TRUE \
+            -DCMAKE_Fortran_FLAGS="-std=${FORTRAN_STANDARD}"
+          cmake --build .
+          ctest -V
+
+      - name: Standalone SimpleNet example with fpm
+        if: ${{ matrix.build_system == 'fpm' }}
         env:
           FORTRAN_STANDARD: ${{ matrix.std }}
         run: |
@@ -227,15 +283,25 @@ jobs:
 
           VN=$(python -c "import sys; print('.'.join(sys.version.split('.')[:2]))")
           export Torch_DIR="${VIRTUAL_ENV}/lib/python${VN}/site-packages/torch"
-          export FTORCH_INSTALL_DIR="/tmp/ftorch-install"
-          export EXAMPLE_BUILD_DIR="examples/02_SimpleNet/build"
-          mkdir "${EXAMPLE_BUILD_DIR}"
-          cd "${EXAMPLE_BUILD_DIR}"
-          cmake .. \
-            -DPython_EXECUTABLE="$(which python)" \
-            -DCMAKE_BUILD_TYPE=Release \
-            -DCMAKE_PREFIX_PATH="${FTORCH_INSTALL_DIR};${Torch_DIR}" \
-            -DCMAKE_BUILD_TESTS=TRUE \
-            -DCMAKE_Fortran_FLAGS="-std=${FORTRAN_STANDARD}"
-          cmake --build .
-          ctest -V
+          export LD_LIBRARY_PATH="${Torch_DIR}/lib:${LD_LIBRARY_PATH}"
+          cd examples/02_SimpleNet
+          # Save PyTorch model to file
+          python simplenet.py
+          # Convert model file to TorchScript format
+          pt2ts SimpleNet \
+            --model_definition_file simplenet.py \
+            --input_model_file pytorch_simplenet_model_cpu.pt \
+            --input_tensor_file pytorch_simplenet_input_tensor_cpu.pt \
+            --output_model_file torchscript_simplenet_model_cpu.pt \
+            --test
+          # Run inference in Fortran, passing the model filename as an argument
+          fpm run \
+            --profile debug \
+            --compiler gfortran \
+            --c-compiler gcc \
+            --cxx-compiler g++ \
+            --flag "-std=${FORTRAN_STANDARD}" \
+            --cxx-flag "-I${Torch_DIR}/include -I${Torch_DIR}/include/torch/csrc/api/include" \
+            --link-flag "-L${Torch_DIR}/lib" \
+            --verbose \
+            -- torchscript_simplenet_model_cpu.pt

@@ -1,0 +1,13 @@
+name = "Autograd"
+
+[fortran]
+implicit-external = true
+implicit-typing = true
+
+[[executable]]
+name = "autograd"
+source-dir = "."
+main = "autograd.f90"
+
+[dependencies]
+FTorch.path = "../.."

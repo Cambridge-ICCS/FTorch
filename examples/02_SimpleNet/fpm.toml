@@ -1,0 +1,15 @@
+name = "SimpleNet"
+
+[fortran]
+implicit-external = true
+implicit-typing = true
+
+# TODO: Is it possible to also run simplenet.py and pt2ts first?
+
+[[executable]]
+name = "simplenet_infer_fortran"
+source-dir = "."
+main = "simplenet_infer_fortran.f90"
+
+[dependencies]
+FTorch.path = "../.."
