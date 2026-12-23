@@ -124,6 +124,27 @@ file(RELATIVE_PATH relDir ${CMAKE_CURRENT_BINARY_DIR}/${CMAKE_INSTALL_BINDIR}
 get_filename_component(TORCH_LIBRARY_DIR ${TORCH_LIBRARY} DIRECTORY)
 set(CMAKE_INSTALL_RPATH "$ORIGIN/${relDir};${TORCH_LIBRARY_DIR}")
 
+# ==============================================================================
+# Workaround for PyTorch 2.15 which bundles libgfortran in torch/lib/
+# This shadows the compiler runtime via the RPATH above.
+# If we are using gfortran to compile, check if Torch also bundles gfortran.
+# If it does, warn the user that their tests/applications may need to preload
+# the compiler's runtime:
+#     export LD_PRELOAD=$(gfortran -print-file-name=libgfortran.so.5)
+# which is what is done in the CI (see #653).
+if(CMAKE_Fortran_COMPILER_ID STREQUAL "GNU")
+  file(GLOB _torch_libgfortran "${TORCH_LIBRARY_DIR}/libgfortran.so*")
+  if(_torch_libgfortran)
+    message(WARNING
+            "Torch bundles its own libgfortran in ${TORCH_LIBRARY_DIR}, which "
+            "may shadow the compiler runtime at load time. If you see "
+            "'version `GFORTRAN_...' not found' errors when running tests or "
+            "programs, run "
+            "export LD_PRELOAD=$(gfortran -print-file-name=libgfortran.so.5).")
+  endif()
+endif()
+# ==============================================================================
+
 # Initialize Fortran module build output directory for all subsequent targets
 if(NOT DEFINED CMAKE_Fortran_MODULE_DIRECTORY)
   set(CMAKE_Fortran_MODULE_DIRECTORY "${CMAKE_BINARY_DIR}/modules")
@@ -263,9 +284,14 @@ configure_package_config_file(
   "${PROJECT_BINARY_DIR}/${PROJECT_NAME}Config.cmake"
   INSTALL_DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME}"
   PATH_VARS TORCH_BASE_DIR)
+write_basic_package_version_file(
+  "${PROJECT_BINARY_DIR}/${PROJECT_NAME}ConfigVersion.cmake"
+  VERSION ${PROJECT_VERSION}
+  COMPATIBILITY SameMajorVersion)
 
 install(
-  FILES ${CMAKE_BINARY_DIR}/${PROJECT_NAME}Config.cmake
+  FILES "${PROJECT_BINARY_DIR}/${PROJECT_NAME}Config.cmake"
+        "${PROJECT_BINARY_DIR}/${PROJECT_NAME}ConfigVersion.cmake"
   DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/${PROJECT_NAME})
 
 # Export a pkg-config file

@@ -5026,7 +5026,7 @@ contains
   ! ============================================================================
 
   !> Overloads assignment operator for tensors.
-  subroutine torch_tensor_assign(output, input)
+  impure elemental subroutine torch_tensor_assign(output, input)
     use, intrinsic :: iso_c_binding, only : c_associated
     type(torch_tensor), intent(in) :: input      !! Tensor whose values are to be used
     type(torch_tensor), intent(inout) :: output  !! Tensor to assign values to
@@ -5041,9 +5041,13 @@ contains
     end interface
 
     if (.not. c_associated(output%p)) then
+      ! NOTE: The output is created without requires_grad, even if the input has it set. If it
+      !       were created with requires_grad, it would be a leaf tensor, and copying the input
+      !       values into it in torch_tensor_assign_c would raise an error because a leaf that
+      !       requires grad cannot be modified in place. The requires_grad property of the input
+      !       is carried over by torch_tensor_assign_c.
       call torch_tensor_empty(output, input%rank(), input%shape(), input%dtype(), &
-                              input%device_type(), device_index=input%device_index(), &
-                              requires_grad=input%requires_grad())
+                              input%device_type(), device_index=input%device_index())
     else
       if (input%device_type() /= output%device_type()) then
         write(*,*) "Error :: cannot assign tensors with different device types"
@@ -5204,11 +5208,13 @@ contains
 
   !> Overloads exponentiation operator for a tensor and a scalar of type `int8`
   function torch_tensor_power_int8(tensor, power) result(output)
-    use, intrinsic :: iso_c_binding, only : c_associated, c_loc
+    use, intrinsic :: iso_c_binding, only : c_associated, c_int64_t, c_loc
     use, intrinsic :: iso_fortran_env, only : int8
     type(torch_tensor), intent(in) :: tensor                  !! Tensor to take the power of
-    integer(int8), target, intent(in) :: power   !! Integer exponent
+    integer(int8), intent(in) :: power           !! Integer exponent
     type(torch_tensor) :: output                              !! Tensor to hold the exponentiation
+    ! The C side reads the exponent as int64_t, whatever the kind of `power`
+    integer(c_int64_t), target :: power_c
 
     interface
       subroutine torch_tensor_power_int_c(output_c, tensor_c, power_c) &
@@ -5226,16 +5232,19 @@ contains
                               tensor%device_type(), device_index=tensor%device_index(), &
                               requires_grad=tensor%requires_grad())
     end if
-    call torch_tensor_power_int_c(output%p, tensor%p, c_loc(power))
+    power_c = int(power, c_int64_t)
+    call torch_tensor_power_int_c(output%p, tensor%p, c_loc(power_c))
   end function torch_tensor_power_int8
 
   !> Overloads exponentiation operator for a tensor and a scalar of type `int16`
   function torch_tensor_power_int16(tensor, power) result(output)
-    use, intrinsic :: iso_c_binding, only : c_associated, c_loc
+    use, intrinsic :: iso_c_binding, only : c_associated, c_int64_t, c_loc
     use, intrinsic :: iso_fortran_env, only : int16
     type(torch_tensor), intent(in) :: tensor                  !! Tensor to take the power of
-    integer(int16), target, intent(in) :: power   !! Integer exponent
+    integer(int16), intent(in) :: power           !! Integer exponent
     type(torch_tensor) :: output                              !! Tensor to hold the exponentiation
+    ! The C side reads the exponent as int64_t, whatever the kind of `power`
+    integer(c_int64_t), target :: power_c
 
     interface
       subroutine torch_tensor_power_int_c(output_c, tensor_c, power_c) &
@@ -5253,16 +5262,19 @@ contains
                               tensor%device_type(), device_index=tensor%device_index(), &
                               requires_grad=tensor%requires_grad())
     end if
-    call torch_tensor_power_int_c(output%p, tensor%p, c_loc(power))
+    power_c = int(power, c_int64_t)
+    call torch_tensor_power_int_c(output%p, tensor%p, c_loc(power_c))
   end function torch_tensor_power_int16
 
   !> Overloads exponentiation operator for a tensor and a scalar of type `int32`
   function torch_tensor_power_int32(tensor, power) result(output)
-    use, intrinsic :: iso_c_binding, only : c_associated, c_loc
+    use, intrinsic :: iso_c_binding, only : c_associated, c_int64_t, c_loc
     use, intrinsic :: iso_fortran_env, only : int32
     type(torch_tensor), intent(in) :: tensor                  !! Tensor to take the power of
-    integer(int32), target, intent(in) :: power   !! Integer exponent
+    integer(int32), intent(in) :: power           !! Integer exponent
     type(torch_tensor) :: output                              !! Tensor to hold the exponentiation
+    ! The C side reads the exponent as int64_t, whatever the kind of `power`
+    integer(c_int64_t), target :: power_c
 
     interface
       subroutine torch_tensor_power_int_c(output_c, tensor_c, power_c) &
@@ -5280,16 +5292,19 @@ contains
                               tensor%device_type(), device_index=tensor%device_index(), &
                               requires_grad=tensor%requires_grad())
     end if
-    call torch_tensor_power_int_c(output%p, tensor%p, c_loc(power))
+    power_c = int(power, c_int64_t)
+    call torch_tensor_power_int_c(output%p, tensor%p, c_loc(power_c))
   end function torch_tensor_power_int32
 
   !> Overloads exponentiation operator for a tensor and a scalar of type `int64`
   function torch_tensor_power_int64(tensor, power) result(output)
-    use, intrinsic :: iso_c_binding, only : c_associated, c_loc
+    use, intrinsic :: iso_c_binding, only : c_associated, c_int64_t, c_loc
     use, intrinsic :: iso_fortran_env, only : int64
     type(torch_tensor), intent(in) :: tensor                  !! Tensor to take the power of
-    integer(int64), target, intent(in) :: power   !! Integer exponent
+    integer(int64), intent(in) :: power           !! Integer exponent
     type(torch_tensor) :: output                              !! Tensor to hold the exponentiation
+    ! The C side reads the exponent as int64_t, whatever the kind of `power`
+    integer(c_int64_t), target :: power_c
 
     interface
       subroutine torch_tensor_power_int_c(output_c, tensor_c, power_c) &
@@ -5307,17 +5322,20 @@ contains
                               tensor%device_type(), device_index=tensor%device_index(), &
                               requires_grad=tensor%requires_grad())
     end if
-    call torch_tensor_power_int_c(output%p, tensor%p, c_loc(power))
+    power_c = int(power, c_int64_t)
+    call torch_tensor_power_int_c(output%p, tensor%p, c_loc(power_c))
   end function torch_tensor_power_int64
 
 
   !> Overloads exponentiation operator for a tensor and a scalar of type `real32`
   function torch_tensor_power_real32(tensor, power) result(output)
-    use, intrinsic :: iso_c_binding, only : c_associated, c_loc
+    use, intrinsic :: iso_c_binding, only : c_associated, c_double, c_loc
     use, intrinsic :: iso_fortran_env, only : real32
     type(torch_tensor), intent(in) :: tensor                      !! Tensor to take the power of
-    real(kind=real32), target, intent(in) :: power  !! Floating point exponent
+    real(kind=real32), intent(in) :: power          !! Floating point exponent
     type(torch_tensor) :: output  !! Tensor to hold the exponentiation
+    ! The C side reads the exponent as double, whatever the kind of `power`
+    real(c_double), target :: power_c
 
     interface
       subroutine torch_tensor_power_float_c(output_c, tensor_c, power_c) &
@@ -5335,16 +5353,19 @@ contains
                               tensor%device_type(), device_index=tensor%device_index(), &
                               requires_grad=tensor%requires_grad())
     end if
-    call torch_tensor_power_float_c(output%p, tensor%p, c_loc(power))
+    power_c = real(power, c_double)
+    call torch_tensor_power_float_c(output%p, tensor%p, c_loc(power_c))
   end function torch_tensor_power_real32
 
   !> Overloads exponentiation operator for a tensor and a scalar of type `real64`
   function torch_tensor_power_real64(tensor, power) result(output)
-    use, intrinsic :: iso_c_binding, only : c_associated, c_loc
+    use, intrinsic :: iso_c_binding, only : c_associated, c_double, c_loc
     use, intrinsic :: iso_fortran_env, only : real64
     type(torch_tensor), intent(in) :: tensor                      !! Tensor to take the power of
-    real(kind=real64), target, intent(in) :: power  !! Floating point exponent
+    real(kind=real64), intent(in) :: power          !! Floating point exponent
     type(torch_tensor) :: output  !! Tensor to hold the exponentiation
+    ! The C side reads the exponent as double, whatever the kind of `power`
+    real(c_double), target :: power_c
 
     interface
       subroutine torch_tensor_power_float_c(output_c, tensor_c, power_c) &
@@ -5362,7 +5383,8 @@ contains
                               tensor%device_type(), device_index=tensor%device_index(), &
                               requires_grad=tensor%requires_grad())
     end if
-    call torch_tensor_power_float_c(output%p, tensor%p, c_loc(power))
+    power_c = real(power, c_double)
+    call torch_tensor_power_float_c(output%p, tensor%p, c_loc(power_c))
   end function torch_tensor_power_real64
 
 

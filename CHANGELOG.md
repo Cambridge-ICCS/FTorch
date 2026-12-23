@@ -11,6 +11,11 @@ For specific details see the [FTorch online documentation](https://cambridge-icc
 
 ### Added
 
+- Installed a CMake package version file so consumers can request a compatible
+  FTorch version with `find_package` in
+  [#677](https://github.com/Cambridge-ICCS/FTorch/pull/677)
+- Pinned to PyTorch version 2.15 to keep TorchScript in
+  [#675](https://github.com/Cambridge-ICCS/FTorch/pull/675)
 - Added CI test suite workflows using the Nvidia compiler (both CPU and CUDA)
   in [#648](https://github.com/Cambridge-ICCS/FTorch/pull/648)
 - Added automated link checking of the online documentation using
@@ -22,12 +27,34 @@ For specific details see the [FTorch online documentation](https://cambridge-icc
   [#652](https://github.com/Cambridge-ICCS/FTorch/pull/652)
 - Added LFortran CI workflow in
   [#601](https://github.com/Cambridge-ICCS/FTorch/pull/601)
+- Added gcc 16 to the GNU CI test matrix in
+  [#669](https://github.com/Cambridge-ICCS/FTorch/pull/669)
 
 ### Changed
 
 ### Removed
 
 ### Fixed
+
+- Fixed the overloaded `**` operator for exponents of kind `int8`, `int16`,
+  `int64` and `real64`, which were read with the wrong C type in
+  [#662](https://github.com/Cambridge-ICCS/FTorch/pull/662)
+- Fixed `pt2ts --test` crashing with `IndexError` for traced (frozen) and
+  parameter-free models in
+  [#665](https://github.com/Cambridge-ICCS/FTorch/pull/665)
+- Fixed `pt2ts --test` comparing outputs by exact equality, which rejected
+  correctly traced and frozen models, in
+  [#666](https://github.com/Cambridge-ICCS/FTorch/pull/666)
+- Fixed a crash when assigning an expression that requires grad to a tensor
+  that has not been constructed, in
+  [#673](https://github.com/Cambridge-ICCS/FTorch/pull/673)
+- Made the tensor assignment operator elemental, so that assigning arrays of
+  tensors copies each tensor instead of sharing (and double-freeing) the
+  underlying C++ tensors, in
+  [#674](https://github.com/Cambridge-ICCS/FTorch/pull/674)
+- Fixed MPI example tests failing on ubuntu-26.04 runners: force the sockets
+  libfabric provider for Intel MPI and run gfortran 11-14 jobs on ubuntu-24.04,
+  in [#669](https://github.com/Cambridge-ICCS/FTorch/pull/669)
 
 ### Patch Releases
 

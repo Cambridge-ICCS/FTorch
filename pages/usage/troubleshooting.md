@@ -11,6 +11,7 @@ If you are experiencing problems building or using FTorch please see below for g
     - [No specific subroutine](#no-specific-subroutine-using-temporaries)
     - [Segmentation faults](#segmentation-faults)
      - [Unit test segfaults with flang](#unit-test-segfaults-with-flang)
+    - [PyTorch-bundled libgfortran](#pytorch-bundled-libgfortran)
     - [Compiler-specific issues](#compiler-specific-issues)
 - [Common warnings](#common-warnings)
 - [Migrating from v1 to v2](#migrating-from-v1-to-v2)
@@ -217,6 +218,24 @@ The solution is to use `pFUnit v4.18.2` or newer, then reconfigure and rebuild F
 tests), e.g., specifying to `cmake` an explicit path to the newer `pFUnit` (e.g.
 `-DCMAKE_INSTALL_PREFIX="path/pfunit-4.18.2`).
 
+
+#### PyTorch-bundled libgfortran
+
+PyTorch 2.15 wheels bundle an old `libgfortran.so.5` in `torch/lib`.
+Because FTorch puts the Torch library directory in the RPATH of `libftorch.so`
+and executables, this bundled copy can be found before the system gfortran
+runtime, causing anything built with a newer gfortran to fails at load time
+with an error such as:
+```
+.../torch/lib/libgfortran.so.5: version `GFORTRAN_10' not found (required by libftorch.so)
+```
+
+When running executables built against FTorch, apply a preload:
+```sh
+export LD_PRELOAD=$(gfortran -print-file-name=libgfortran.so.5)
+./your_executable
+```
+to ensure that your system gfortran is found first.
 
 
 #### Compiler-specific issues

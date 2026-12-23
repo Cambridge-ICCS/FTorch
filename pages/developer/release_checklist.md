@@ -1,12 +1,20 @@
 title: Release Checklist
 author: Jack Atkinson
-date: Last Updated: February 2026
+date: Last Updated: November 2026
 
 This guide covers how to prepare and push a release of FTorch.
 Follow this checklist to ensure that documentation, tags, archives etc. are all updated
 consistently and correctly.
 
 ## Release Checklist
+
+### Pre-release
+
+1. Review the CI workflows currently active in the repository.
+    1. Remove any workflows that are redundant.
+    1. Consider ways to improve the efficiency of computationally expensive workflows.
+
+### Release process
 
 1. Ensure that you are working from the `main` branch.
 1. Clarify the name of the release.
@@ -27,6 +35,10 @@ consistently and correctly.
     1. Add the `CHANGELOG.md` to the git staging index
 1. Update the `CMakeLists.txt`
     1. Change `set(PACKAGE_VERSION X.Y.Z)`
+        1. Note: The CMake package version file `FTorchConfigVersion.cmake` is generated
+           from the main `CMakeLists` at configure time so does not require changes.
+        1. On major version changes, update the version requested by the
+           CMake version test (`test/cmake/version`).
     1. Add the `CMakeLists.txt` to the git staging index
 1. Update the `pyproject.toml`
     1. Change `version = "X.Y.Z"`
