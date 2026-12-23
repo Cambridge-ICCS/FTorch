@@ -1,21 +1,24 @@
 title: Installation and Build
 author: Jack Atkinson
-date: Last Updated: October 2025
+date: Last Updated: December 2026
 
 ## Installation and Build
 
-Installation of FTorch is performed using the CMake build system.
+Installation of FTorch is normally performed using the CMake build system.
 This is controlled by the `CMakeLists.txt` file in the root FTorch directory.
+The library can also be compiled as an [fpm](https://fpm.fortran-lang.org/) package,
+as described in [Alternative build with fpm](#alternative-build-with-fpm).
 
 - [Dependencies](#dependencies)
 - [Basic Installation Instructions](#basic-installation-instructions)
 - [CMake Build Options](#cmake-build-options)
 - [Building FTorch as a Shared vs. Static library](#building-ftorch-as-a-shared-vs-static-library)
+- [Alternative build with fpm](#alternative-build-with-fpm)
 
 
 ### Dependencies
 
-To install FTorch requires the following to be installed on the system:
+To install FTorch using the default CMake build system requires the following:
 
 - [CMake](https://cmake.org/) >= 3.18
 - Fortran (2008 standard compliant), C++ (must fully support C++20), and C compilers
@@ -249,3 +252,139 @@ For discussion on how to build and link another code to the FTorch library see t
 [generic usage example](|page|/usage/generic_example.html), and the detailed discussion
 on the [HPC page](|page|/installation/hpc.html).
 @endnote
+
+
+### Alternative build with fpm
+
+FTorch can also be compiled with the
+[Fortran Package Manager (fpm)](https://fpm.fortran-lang.org/), using the
+`fpm.toml` manifest in the root of the repository. This is currently a CPU-only
+build and is intended for using FTorch as an fpm package or dependency. It does
+not create the installable CMake and pkg-config files produced by the CMake
+build described above.
+
+Install fpm using the
+[fpm installation instructions](https://fpm.fortran-lang.org/install/index.html).
+It is also included in FTorch's Python dependencies, so the `pip install .`
+command in [Python dependencies](#python-dependencies) provides it. The
+compilers and LibTorch/PyTorch requirements are the same as for CMake. In
+addition, MPI must be installed with wrappers and modules compatible with the
+selected compilers because FTorch's fpm manifest declares an MPI dependency.
+
+#### Configuration and compilation
+
+The C++ compiler needs both LibTorch include directories and C++20 support,
+whilst the linker needs the LibTorch library directory. For a PyTorch
+installation in an active Python environment, set `Torch_DIR` to the root of the
+Python torch package:
+```bash
+export Torch_DIR="$(python -c 'import pathlib, torch; print(pathlib.Path(torch.__file__).parent)')"
+```
+For a standalone LibTorch installation, set `Torch_DIR` to the directory
+containing its `include/` and `lib/` directories instead.
+
+On Linux, add the Torch libraries to the runtime search path so that
+executables built with fpm can find them:
+```bash
+export LD_LIBRARY_PATH="${Torch_DIR}/lib:${LD_LIBRARY_PATH}"
+```
+
+When using GNU Fortran with PyTorch 2.15 wheels, also preload the selected
+compiler's Fortran runtime before invoking fpm or an FTorch executable. This
+prevents PyTorch's bundled, older `libgfortran` from being selected instead:
+```bash
+export LD_PRELOAD=$(gfortran -print-file-name=libgfortran.so.5)
+```
+See the
+[troubleshooting guidance](|page|/usage/troubleshooting.html#pytorch-bundled-libgfortran)
+for further details.
+
+From the root of the FTorch repository, a release build using the GNU compilers
+can then be performed with:
+```bash
+fpm build \
+  --profile release \
+  --compiler gfortran \
+  --c-compiler gcc \
+  --cxx-compiler g++ \
+  --flag "-std=f2018" \
+  --cxx-flag "-std=c++20 -I${Torch_DIR}/include -I${Torch_DIR}/include/torch/csrc/api/include" \
+  --link-flag "-L${Torch_DIR}/lib"
+```
+
+The options specify the following configuration:
+
+- `--profile` selects the fpm `release` or `debug` build profile.
+- `--compiler`, `--c-compiler`, and `--cxx-compiler` select a consistent set of
+  Fortran, C, and C++ compilers. Use a compiler suite supported by FTorch.
+- `--flag` supplies compiler-specific Fortran flags. For GNU, `-std=f2018` is
+  shown above and `-std=f2008` is also supported. Other compilers require the
+  appropriate standard-selection flag and any additional options described in
+  [Compiler-specific issues](|page|/usage/troubleshooting.html#compiler-specific-issues).
+- `--cxx-flag` must include `-std=c++20` (or the equivalent for the selected
+  compiler) and both Torch include directories shown above.
+- `--link-flag` must add the Torch `lib/` directory to the library search path.
+
+The manifest already supplies the Torch libraries to link and the C preprocessor
+macros for FTorch's device types. fpm writes the library archive and compiler
+module files to compiler-specific directories under `build/`. Library
+installation is disabled in the fpm manifest, so `fpm install` does not
+currently provide an FTorch library installation equivalent to CMake. For
+further manifest options, see the
+[fpm manifest reference](https://fpm.fortran-lang.org/spec/manifest.html).
+
+#### Unit tests
+
+The pFUnit unit test suite is not currently available through fpm. pFUnit does
+not provide an fpm package manifest, and automatic test discovery is disabled
+in FTorch's root `fpm.toml`. Consequently, `fpm test` does not build or run the
+FTorch unit tests. Use the
+[CMake test instructions](|page|/developer/testing.html) to build and run the
+unit and integration test suites.
+
+#### Worked examples
+
+The root fpm build does not automatically build or run the worked examples;
+`auto-examples` is disabled because several examples require Python scripts and
+model-conversion steps in addition to compiling Fortran. Standalone fpm
+manifests are currently provided only for:
+
+- [Tensor](https://github.com/Cambridge-ICCS/FTorch/tree/main/examples/01_Tensor),
+- [SimpleNet](https://github.com/Cambridge-ICCS/FTorch/tree/main/examples/02_SimpleNet), and
+- [Autograd](https://github.com/Cambridge-ICCS/FTorch/tree/main/examples/09_Autograd).
+
+Run these from their respective directories with `fpm run` and the same compiler
+and flag options used for `fpm build`. The Tensor and Autograd examples need no
+additional preparation. For SimpleNet, generate and convert the model before
+invoking fpm:
+```bash
+cd examples/02_SimpleNet
+python simplenet.py
+pt2ts SimpleNet \
+  --model_definition_file simplenet.py \
+  --input_model_file pytorch_simplenet_model_cpu.pt \
+  --input_tensor_file pytorch_simplenet_input_tensor_cpu.pt \
+  --output_model_file torchscript_simplenet_model_cpu.pt \
+  --test
+fpm run \
+  --profile release \
+  --compiler gfortran \
+  --c-compiler gcc \
+  --cxx-compiler g++ \
+  --flag "-std=f2018" \
+  --cxx-flag "-std=c++20 -I${Torch_DIR}/include -I${Torch_DIR}/include/torch/csrc/api/include" \
+  --link-flag "-L${Torch_DIR}/lib" \
+  -- torchscript_simplenet_model_cpu.pt
+```
+
+Each standalone example manifest currently identifies FTorch by a Git URL and
+pinned revision, so fpm downloads that revision rather than using the library
+built in the repository root. To test changes in a local checkout, replace the
+Git dependency in the example's `fpm.toml` with:
+```toml
+[dependencies]
+FTorch.path = "../.."
+```
+
+Examples without a standalone `fpm.toml`, and the complete integration test
+suite, must currently be built with CMake.
