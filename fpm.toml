@@ -27,7 +27,7 @@ include-dir = [
 
 [build]
 auto-executables = true
-# TODO: pFUnit currently doesn't provide an fpm.toml
+# NOTE: We can't use auto-tests because pFUnit doesn't provide an fpm.toml
 auto-tests = false
 # NOTE: We can't use auto-examples because most examples have multiple steps, some of which aren't
 #       in Fortran
@@ -69,8 +69,3 @@ directories = ["src"]
 
 [dependencies]
 mpi = "*"
-
-# # TODO: pFUnit currently doesn't provide an fpm.toml
-# [dev-dependencies]
-# pFUnit.git = "https://github.com/Goddard-Fortran-Ecosystem/pFUnit.git"
-# pFUnit.tag = "v4.12.0"
