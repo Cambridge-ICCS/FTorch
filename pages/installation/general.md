@@ -376,14 +376,11 @@ fpm run \
   -- torchscript_simplenet_model_cpu.pt
 ```
 
-Each standalone example manifest currently identifies FTorch by a Git URL and
-pinned revision, so fpm downloads that revision rather than using the library
-built in the repository root. To test changes in a local checkout, replace the
-Git dependency in the example's `fpm.toml` with:
-```toml
-[dependencies]
-FTorch.path = "../.."
-```
+Each standalone example manifest uses the relative path dependency
+`FTorch.path = "../.."`. fpm therefore builds FTorch from the same checkout as
+the example, without downloading a separate copy or requiring a pinned
+revision. This also ensures that the examples exercise any local FTorch
+changes.
 
 Examples without a standalone `fpm.toml`, and the complete integration test
 suite, must currently be built with CMake.
