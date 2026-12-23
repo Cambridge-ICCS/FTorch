@@ -43,8 +43,9 @@ program autograd_simplenet
   call torch_tensor_empty(loss_tensors(1), ndims, in_tensors(1)%shape(), &
                           in_tensors(1)%dtype(), torch_kCPU)
 
-  ! Load the model from file
-  call torch_model_load(model, trim(filename), torch_kCPU)
+  ! Load the model from file, requiring gradients for its parameters so that we can differentiate
+  ! with respect to the model weights below
+  call torch_model_load(model, trim(filename), torch_kCPU, requires_grad=.true.)
 
   ! Propagate the input tensor through the model with requires_grad=.true.
   ! NOTE: Calling torch_model_forward with requires_grad=.true. produces output tensors that point

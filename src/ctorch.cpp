@@ -763,6 +763,14 @@ torch_jit_script_module_t torch_jit_load(const char *filename,
   }
   set_is_training(module, is_training);
 
+  // The autograd mode set above does not affect the parameters of the loaded module:
+  // torch::jit::load always returns parameters with requires_grad=true. We therefore
+  // set the requires_grad property of each parameter (including those of submodules)
+  // explicitly. Buffers are left untouched as they are not trainable.
+  for (auto param : module->parameters(/*recurse=*/true)) {
+    param.set_requires_grad(requires_grad);
+  }
+
   return module;
 }
 

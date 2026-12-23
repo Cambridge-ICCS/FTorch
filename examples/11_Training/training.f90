@@ -62,8 +62,8 @@ program training
   call torch_tensor_from_array(out_tensors(1), out_data, torch_kCPU)
   call torch_tensor_from_array(target_tensors(1), target_data, torch_kCPU)
 
-  ! Load ML model with training enabled
-  call torch_model_load(model, args(1), torch_kCPU, is_training=.true.)
+  ! Load ML model with training enabled and with gradients required for its parameters
+  call torch_model_load(model, args(1), torch_kCPU, requires_grad=.true., is_training=.true.)
 
   ! Get weights from model
   ! NOTE: We don't construct weights_tensors from a Fortran array because we want it
