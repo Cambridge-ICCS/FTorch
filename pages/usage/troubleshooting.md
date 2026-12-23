@@ -307,16 +307,10 @@ aware of:
    in
    [86ae6cc](https://github.com/lfortran/lfortran/commit/86ae6cc18f1ba304030f3b2922c40426ecf56b8c).
 
-2. **Disable FTorch's unit tests.**
-   Attempting to build pFUnit with LFortran currently gives an error:
-   `'Unrecognized Fortran compiler.  Please use ifort, gfortran, NAG, PGI, or XL.'`
-   This stops you from building FTorch's unit tests because they require pFUnit
-   and it is not possible to link unit tests compiled with LFortran to a pFUnit
-   installation built with a different compiler. To disable the unit tests when
-   building FTorch with CMake, either disable the unit tests but keep the
-   integration tests enabled with
-   `-DFTORCH_BUILD_UNIT_TESTS=FALSE -DFTORCH_BUILD_INTEGRATION_TESTS=TRUE` or
-   disable all tests with `-DCMAKE_BUILD_TESTS=FALSE`.
+2. **Use pFUnit version 4.24.0 or newer when building unit tests.**
+   This will allow you to pick up
+   [https://github.com/Goddard-Fortran-Ecosystem/pFUnit/pull/606](https://github.com/Goddard-Fortran-Ecosystem/pFUnit/pull/606),
+   which added support for LFortran.
 
 ### Common warnings
 
