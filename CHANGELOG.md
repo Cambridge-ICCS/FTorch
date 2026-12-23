@@ -29,6 +29,9 @@ For specific details see the [FTorch online documentation](https://cambridge-icc
   [#601](https://github.com/Cambridge-ICCS/FTorch/pull/601)
 - Added gcc 16 to the GNU CI test matrix in
   [#669](https://github.com/Cambridge-ICCS/FTorch/pull/669)
+- Added checks that the overloaded assignment and arithmetic operators are only
+  applied to tensors with the same data type in
+  [#683](https://github.com/Cambridge-ICCS/FTorch/pull/683)
 
 ### Changed
 
