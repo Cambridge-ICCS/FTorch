@@ -1,0 +1,662 @@
+<!-- -*- mode: jinja2 -*- -->
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+      <meta name="description" content="FTorch - A library for coupling (Py)Torch machine learning models to Fortran codes.Written in modern Fortran (2008) with source code available on GitHub it has been used in multiple scientific projects.The associated JOSS paper can read here.">
+    <meta name="author" content="ICCS Cambridge" >
+    <link rel="icon" href="../favicon.png">
+
+    <title>torch_tensor_dtype_mismatch_error &ndash; FTorch</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <!-- Font Awesome -->
+    <link href="../css/fontawesome.min.css" rel="stylesheet">
+    <link href="../css/brands.min.css" rel="stylesheet">
+    <link href="../css/regular.min.css" rel="stylesheet">
+    <link href="../css/solid.min.css" rel="stylesheet">
+    <link href="../css/v4-font-face.min.css" rel="stylesheet">
+    <link href="../css/v4-shims.min.css" rel="stylesheet">
+    <!-- MathJax -->
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+        TeX: { equationNumbers: { autoNumber: "AMS" } }
+      });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async
+            integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw=" crossorigin="anonymous"></script>
+    <!-- Other scripts and stylesheets -->
+    <link href="../css/local.css" rel="stylesheet">
+    <link href="../css/pygments.css" rel="stylesheet">
+      <link href="../css/user.css" rel="stylesheet">
+    <script src="../js/svg-pan-zoom.min.js"></script>
+  </head>
+
+  <body>
+
+    <!-- Fixed navbar -->
+    <div class="container-fluid mb-sm-4 mb-xl-2">
+      <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container">
+          <a class="navbar-brand" href="../index.html">FTorch </a>
+          <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar"
+                  aria-expanded="false" aria-controls="navbar" aria-label="Toggle navigation">
+                  <span class="navbar-toggler-icon">
+          </button>
+
+          <div id="navbar" class="navbar-collapse collapse">
+            <ul class="navbar-nav">
+                <li class="nav-item"><a class="nav-link" href="../page/index.html">User Guide</a></li>
+                  <li class="nav-item">
+                    <a class="nav-link" href="../lists/files.html">Source Files</a>
+                  </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/modules.html">Modules</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/procedures.html">Procedures</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/types.html">Derived Types</a>
+                </li>
+            </ul>
+              <div class="d-flex align-items-end flex-grow-1">
+                <form action="../search.html" role="search" class="ms-auto">
+                  <input type="text" class="form-control" aria-label="Search" placeholder="Search" name="q" id="tipue_search_input" autocomplete="off" required>
+                </form>
+              </div>
+          </div><!--/.nav-collapse -->
+        </div>
+      </nav>
+    </div>
+
+    <div class="container">
+  <div class="row">
+    <h1>torch_tensor_dtype_mismatch_error
+      <small>Function</small>
+      
+    </h1>
+      <div class="container p-2 mb-4 bg-light border rounded-3">
+    <div class="row align-items-center justify-content-between" id="info-bar">
+      <div class="col">
+        <ul class="list-inline" style="margin-bottom:0px;display:inline">
+            <li class="list-inline-item" id="meta-license"><i class="fa fa-legal"></i> <a rel="license" href="https://opensource.org/licenses/MIT">MIT</a></li>
+
+            <li class="list-inline-item" id="statements"><i class="fa fa-list-ol"></i>
+              <a data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-html="true"
+                 title=" 0.3% of total for procedures.">11 statements</a>
+            </li>
+
+            <li class="list-inline-item" id="source-file">
+              <i class="fa fa-code"></i>
+              <a href="../src/ftorch_tensor.f90"> Source File</a>
+            </li>
+        </ul>
+      </div>
+      <div class="col">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb justify-content-end mb-0">
+                <li class="breadcrumb-item"><a href='../sourcefile/ftorch_tensor.f90.html'>ftorch_tensor.f90</a></li>
+                <li class="breadcrumb-item"><a href='../module/ftorch_tensor.html'>ftorch_tensor</a></li>
+            <li class="breadcrumb-item active" aria-current="page">torch_tensor_dtype_mismatch_error</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+  </div>
+  <script>
+    // Enable Bootstrap tooltips
+    (function () {
+      const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]')
+      const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl))
+    })();
+  </script>
+
+  </div>
+  
+  <div class="row">
+    <div class="col-md-3 hidden-xs hidden-sm visible-md visible-lg">
+      <div id="sidebar">
+      <h3>Contents</h3>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+    <div class="card card-primary">
+      <div class="card-header text-left"><h3 class="card-title">Source Code</h3></div>
+      <div class="list-group">
+        <a class="list-group-item" href="../proc/torch_tensor_dtype_mismatch_error.html#src">torch_tensor_dtype_mismatch_error</a>
+      </div>
+    </div>
+
+
+  </div>
+
+    </div>
+    
+    <div class="col-md-9" id='text'>
+    <h2>public  function torch_tensor_dtype_mismatch_error(tensor1, tensor2, operation) result(error_message)  
+</h2>
+    
+
+    <p>Checks whether two tensors have the same data type, as required by the overloaded operators.</p>
+
+
+    <h3>Arguments</h3>
+        <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-tensor1"></span>
+              type(<a href='../type/torch_tensor.html'>torch_tensor</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>tensor1</strong></td>
+            <td>
+                <p>First tensor to compare</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-tensor2"></span>
+              type(<a href='../type/torch_tensor.html'>torch_tensor</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>tensor2</strong></td>
+            <td>
+                <p>Second tensor to compare</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-operation"></span>
+              character(len=*),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>operation</strong></td>
+            <td>
+                <p>Name of the operation, e.g. "add"</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+      <h3>Return Value
+        <small>
+          <span class="anchor" id="variable-error_message"></span>
+          character(len=:), allocatable
+        </small>
+      </h3>
+      <p>Error message, empty if the data types match</p>
+    <br>
+    <div class="card">
+      <div class="card-header">
+  <h3 class="card-title">Calls</h3>
+      </div>
+      <div class="card-body">
+  <div class="depgraph"><?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (0)
+ -->
+<!-- Title: proc~~torch_tensor_dtype_mismatch_error~~CallsGraph Pages: 1 -->
+<svg id="proctorch_tensor_dtype_mismatch_errorCallsGraph" width="457pt" height="32pt"
+ viewBox="0.00 0.00 457.00 32.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="proc~~torch_tensor_dtype_mismatch_error~~CallsGraph" class="graph" transform="scale(1 1) rotate(0) translate(4 28.27)">
+<title>proc~~torch_tensor_dtype_mismatch_error~~CallsGraph</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 453.04,-28.27 453.04,4 -4,4"/>
+<!-- proc~torch_tensor_dtype_mismatch_error -->
+<g id="proc~~torch_tensor_dtype_mismatch_error~~CallsGraph_node1" class="node">
+<title>proc~torch_tensor_dtype_mismatch_error</title>
+<polygon fill="none" stroke="black" points="202.02,-24.27 0,-24.27 0,0 202.02,0 202.02,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="101.01" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">torch_tensor_dtype_mismatch_error</text>
+</g>
+<!-- proc~torch_tensor_get_dtype -->
+<g id="proc~~torch_tensor_dtype_mismatch_error~~CallsGraph_node2" class="node">
+<title>proc~torch_tensor_get_dtype</title>
+<g id="a_proc~~torch_tensor_dtype_mismatch_error~~CallsGraph_node2"><a xlink:href="../proc/torch_tensor_get_dtype.html" xlink:title="torch_tensor%torch_tensor_get_dtype">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="449.04,-24.27 238.02,-24.27 238.02,0 449.04,0 449.04,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="343.53" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">torch_tensor%torch_tensor_get_dtype</text>
+</a>
+</g>
+</g>
+<!-- proc~torch_tensor_dtype_mismatch_error&#45;&gt;proc~torch_tensor_get_dtype -->
+<g id="proc~~torch_tensor_dtype_mismatch_error~~CallsGraph_edge1" class="edge">
+<title>proc~torch_tensor_dtype_mismatch_error&#45;&gt;proc~torch_tensor_get_dtype</title>
+<path fill="none" stroke="#000000" d="M202.27,-12.13C210.24,-12.13 218.34,-12.13 226.4,-12.13"/>
+<polygon fill="#000000" stroke="#000000" points="226.27,-15.64 236.27,-12.14 226.27,-8.64 226.27,-15.64"/>
+</g>
+</g>
+</svg>
+</div>          <div>
+            <a type="button" class="graph-help" data-bs-toggle="modal" href="#CallsGraph-help-text">Help</a>
+          </div>
+          <div class="modal fade" id="CallsGraph-help-text" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h4 class="modal-title" id="-graph-help-label">Graph Key</h4>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+<p>Nodes of different colours represent the following: </p>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (0)
+ -->
+<!-- Title: Graph Key Pages: 1 -->
+<svg width="641pt" height="28pt"
+ viewBox="0.00 0.00 641.00 28.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(0.873868 0.873868) rotate(0) translate(4 28.27)">
+<title>Graph Key</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 729.52,-28.27 729.52,4 -4,4"/>
+<!-- Subroutine -->
+<g id="node1" class="node">
+<title>Subroutine</title>
+<polygon fill="#d9534f" stroke="#d9534f" points="69.27,-24.27 0,-24.27 0,0 69.27,0 69.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="34.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Subroutine</text>
+</g>
+<!-- Function -->
+<g id="node2" class="node">
+<title>Function</title>
+<polygon fill="#d94e8f" stroke="#d94e8f" points="143.89,-24.27 87.38,-24.27 87.38,0 143.89,0 143.89,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="115.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Function</text>
+</g>
+<!-- Interface -->
+<g id="node3" class="node">
+<title>Interface</title>
+<polygon fill="#a7506f" stroke="#a7506f" points="221.39,-24.27 161.88,-24.27 161.88,0 221.39,0 221.39,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="191.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Interface</text>
+</g>
+<!-- Type Bound Procedure -->
+<g id="node4" class="node">
+<title>Type Bound Procedure</title>
+<polygon fill="#a7506f" stroke="#a7506f" points="368.27,-24.27 239,-24.27 239,0 368.27,0 368.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="303.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Type Bound Procedure</text>
+</g>
+<!-- Unknown Procedure Type -->
+<g id="node5" class="node">
+<title>Unknown Procedure Type</title>
+<polygon fill="#777777" stroke="#777777" points="529.39,-24.27 385.88,-24.27 385.88,0 529.39,0 529.39,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="457.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Unknown Procedure Type</text>
+</g>
+<!-- Program -->
+<g id="node6" class="node">
+<title>Program</title>
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="603.89,-24.27 547.38,-24.27 547.38,0 603.89,0 603.89,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="575.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Program</text>
+</g>
+<!-- This Page&#39;s Entity -->
+<g id="node7" class="node">
+<title>This Page&#39;s Entity</title>
+<polygon fill="none" stroke="black" points="725.52,-24.27 621.75,-24.27 621.75,0 725.52,0 725.52,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="673.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">This Page&#39;s Entity</text>
+</g>
+</g>
+</svg>
+
+<p>Solid arrows point from a procedure to one which it calls. Dashed 
+arrows point from an interface to procedures which implement that interface.
+This could include the module procedures in a generic interface or the
+implementation in a submodule of an interface in a parent module.
+</p>
+ </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+  <h3 class="card-title">Called by</h3>
+      </div>
+      <div class="card-body">
+  <div class="depgraph"><?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (0)
+ -->
+<!-- Title: proc~~torch_tensor_dtype_mismatch_error~~CalledByGraph Pages: 1 -->
+<svg id="proctorch_tensor_dtype_mismatch_errorCalledByGraph" width="501pt" height="200pt"
+ viewBox="0.00 0.00 501.00 200.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="proc~~torch_tensor_dtype_mismatch_error~~CalledByGraph" class="graph" transform="scale(1 1) rotate(0) translate(4 196.27)">
+<title>proc~~torch_tensor_dtype_mismatch_error~~CalledByGraph</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-196.27 496.81,-196.27 496.81,4 -4,4"/>
+<!-- proc~torch_tensor_dtype_mismatch_error -->
+<g id="proc~~torch_tensor_dtype_mismatch_error~~CalledByGraph_node1" class="node">
+<title>proc~torch_tensor_dtype_mismatch_error</title>
+<polygon fill="none" stroke="black" points="492.81,-108.27 290.79,-108.27 290.79,-84 492.81,-84 492.81,-108.27"/>
+<text xml:space="preserve" text-anchor="middle" x="391.8" y="-92.54" font-family="Helvetica,sans-Serif" font-size="10.50">torch_tensor_dtype_mismatch_error</text>
+</g>
+<!-- proc~torch_tensor_add -->
+<g id="proc~~torch_tensor_dtype_mismatch_error~~CalledByGraph_node2" class="node">
+<title>proc~torch_tensor_add</title>
+<g id="a_proc~~torch_tensor_dtype_mismatch_error~~CalledByGraph_node2"><a xlink:href="../proc/torch_tensor_add.html" xlink:title="torch_tensor_add">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="243.16,-192.27 140.14,-192.27 140.14,-168 243.16,-168 243.16,-192.27"/>
+<text xml:space="preserve" text-anchor="middle" x="191.65" y="-176.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">torch_tensor_add</text>
+</a>
+</g>
+</g>
+<!-- proc~torch_tensor_add&#45;&gt;proc~torch_tensor_dtype_mismatch_error -->
+<g id="proc~~torch_tensor_dtype_mismatch_error~~CalledByGraph_edge1" class="edge">
+<title>proc~torch_tensor_add&#45;&gt;proc~torch_tensor_dtype_mismatch_error</title>
+<path fill="none" stroke="#000000" d="M232,-167.55C239.62,-164.92 247.49,-162.05 254.79,-159.13 289.78,-145.17 328.7,-126.85 355.9,-113.57"/>
+<polygon fill="#000000" stroke="#000000" points="357.29,-116.78 364.73,-109.23 354.21,-110.5 357.29,-116.78"/>
+</g>
+<!-- proc~torch_tensor_assign -->
+<g id="proc~~torch_tensor_dtype_mismatch_error~~CalledByGraph_node3" class="node">
+<title>proc~torch_tensor_assign</title>
+<g id="a_proc~~torch_tensor_dtype_mismatch_error~~CalledByGraph_node3"><a xlink:href="../proc/torch_tensor_assign.html" xlink:title="torch_tensor_assign">
+<polygon fill="#d9534f" stroke="#d9534f" points="249.91,-150.27 133.39,-150.27 133.39,-126 249.91,-126 249.91,-150.27"/>
+<text xml:space="preserve" text-anchor="middle" x="191.65" y="-134.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">torch_tensor_assign</text>
+</a>
+</g>
+</g>
+<!-- proc~torch_tensor_assign&#45;&gt;proc~torch_tensor_dtype_mismatch_error -->
+<g id="proc~~torch_tensor_dtype_mismatch_error~~CalledByGraph_edge2" class="edge">
+<title>proc~torch_tensor_assign&#45;&gt;proc~torch_tensor_dtype_mismatch_error</title>
+<path fill="none" stroke="#000000" d="M250.23,-125.93C272.13,-121.29 297.33,-115.95 320.29,-111.08"/>
+<polygon fill="#000000" stroke="#000000" points="320.82,-114.55 329.88,-109.05 319.37,-107.7 320.82,-114.55"/>
+</g>
+<!-- proc~torch_tensor_divide -->
+<g id="proc~~torch_tensor_dtype_mismatch_error~~CalledByGraph_node4" class="node">
+<title>proc~torch_tensor_divide</title>
+<g id="a_proc~~torch_tensor_dtype_mismatch_error~~CalledByGraph_node4"><a xlink:href="../proc/torch_tensor_divide.html" xlink:title="torch_tensor_divide">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="249.16,-108.27 134.14,-108.27 134.14,-84 249.16,-84 249.16,-108.27"/>
+<text xml:space="preserve" text-anchor="middle" x="191.65" y="-92.54" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">torch_tensor_divide</text>
+</a>
+</g>
+</g>
+<!-- proc~torch_tensor_divide&#45;&gt;proc~torch_tensor_dtype_mismatch_error -->
+<g id="proc~~torch_tensor_dtype_mismatch_error~~CalledByGraph_edge3" class="edge">
+<title>proc~torch_tensor_divide&#45;&gt;proc~torch_tensor_dtype_mismatch_error</title>
+<path fill="none" stroke="#000000" d="M249.44,-96.14C258.93,-96.14 269.05,-96.14 279.36,-96.14"/>
+<polygon fill="#000000" stroke="#000000" points="279.08,-99.64 289.08,-96.14 279.08,-92.64 279.08,-99.64"/>
+</g>
+<!-- proc~torch_tensor_multiply -->
+<g id="proc~~torch_tensor_dtype_mismatch_error~~CalledByGraph_node5" class="node">
+<title>proc~torch_tensor_multiply</title>
+<g id="a_proc~~torch_tensor_dtype_mismatch_error~~CalledByGraph_node5"><a xlink:href="../proc/torch_tensor_multiply.html" xlink:title="torch_tensor_multiply">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="254.41,-66.27 128.89,-66.27 128.89,-42 254.41,-42 254.41,-66.27"/>
+<text xml:space="preserve" text-anchor="middle" x="191.65" y="-50.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">torch_tensor_multiply</text>
+</a>
+</g>
+</g>
+<!-- proc~torch_tensor_multiply&#45;&gt;proc~torch_tensor_dtype_mismatch_error -->
+<g id="proc~~torch_tensor_dtype_mismatch_error~~CalledByGraph_edge4" class="edge">
+<title>proc~torch_tensor_multiply&#45;&gt;proc~torch_tensor_dtype_mismatch_error</title>
+<path fill="none" stroke="#000000" d="M252.11,-66.74C273.56,-71.28 297.98,-76.46 320.29,-81.19"/>
+<polygon fill="#000000" stroke="#000000" points="319.4,-84.58 329.91,-83.23 320.85,-77.73 319.4,-84.58"/>
+</g>
+<!-- proc~torch_tensor_subtract -->
+<g id="proc~~torch_tensor_dtype_mismatch_error~~CalledByGraph_node6" class="node">
+<title>proc~torch_tensor_subtract</title>
+<g id="a_proc~~torch_tensor_dtype_mismatch_error~~CalledByGraph_node6"><a xlink:href="../proc/torch_tensor_subtract.html" xlink:title="torch_tensor_subtract">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="254.79,-24.27 128.52,-24.27 128.52,0 254.79,0 254.79,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="191.65" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">torch_tensor_subtract</text>
+</a>
+</g>
+</g>
+<!-- proc~torch_tensor_subtract&#45;&gt;proc~torch_tensor_dtype_mismatch_error -->
+<g id="proc~~torch_tensor_dtype_mismatch_error~~CalledByGraph_edge5" class="edge">
+<title>proc~torch_tensor_subtract&#45;&gt;proc~torch_tensor_dtype_mismatch_error</title>
+<path fill="none" stroke="#000000" d="M232,-24.72C239.62,-27.35 247.49,-30.22 254.79,-33.13 289.78,-47.1 328.7,-65.42 355.9,-78.7"/>
+<polygon fill="#000000" stroke="#000000" points="354.21,-81.77 364.73,-83.04 357.29,-75.49 354.21,-81.77"/>
+</g>
+<!-- interface~assignment (=) -->
+<g id="proc~~torch_tensor_dtype_mismatch_error~~CalledByGraph_node7" class="node">
+<title>interface~assignment (=)</title>
+<g id="a_proc~~torch_tensor_dtype_mismatch_error~~CalledByGraph_node7"><a xlink:href="../interface/assignment (=).html" xlink:title="assignment (=)">
+<polygon fill="#a7506f" stroke="#a7506f" points="92.52,-150.27 0,-150.27 0,-126 92.52,-126 92.52,-150.27"/>
+<text xml:space="preserve" text-anchor="middle" x="46.26" y="-134.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">assignment (=)</text>
+</a>
+</g>
+</g>
+<!-- interface~assignment (=)&#45;&gt;proc~torch_tensor_assign -->
+<g id="proc~~torch_tensor_dtype_mismatch_error~~CalledByGraph_edge7" class="edge">
+<title>interface~assignment (=)&#45;&gt;proc~torch_tensor_assign</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M92.63,-138.13C101.83,-138.13 111.7,-138.13 121.51,-138.13"/>
+<polygon fill="#000000" stroke="#000000" points="121.44,-141.64 131.44,-138.14 121.44,-134.64 121.44,-141.64"/>
+</g>
+<!-- interface~operator (+) -->
+<g id="proc~~torch_tensor_dtype_mismatch_error~~CalledByGraph_node8" class="node">
+<title>interface~operator (+)</title>
+<g id="a_proc~~torch_tensor_dtype_mismatch_error~~CalledByGraph_node8"><a xlink:href="../interface/operator (+).html" xlink:title="operator (+)">
+<polygon fill="#a7506f" stroke="#a7506f" points="85.02,-192.27 7.5,-192.27 7.5,-168 85.02,-168 85.02,-192.27"/>
+<text xml:space="preserve" text-anchor="middle" x="46.26" y="-176.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">operator (+)</text>
+</a>
+</g>
+</g>
+<!-- interface~operator (+)&#45;&gt;proc~torch_tensor_add -->
+<g id="proc~~torch_tensor_dtype_mismatch_error~~CalledByGraph_edge6" class="edge">
+<title>interface~operator (+)&#45;&gt;proc~torch_tensor_add</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M85.31,-180.13C98.6,-180.13 113.88,-180.13 128.62,-180.13"/>
+<polygon fill="#000000" stroke="#000000" points="128.22,-183.64 138.22,-180.14 128.22,-176.64 128.22,-183.64"/>
+</g>
+<!-- interface~operator (&#45;) -->
+<g id="proc~~torch_tensor_dtype_mismatch_error~~CalledByGraph_node9" class="node">
+<title>interface~operator (&#45;)</title>
+<g id="a_proc~~torch_tensor_dtype_mismatch_error~~CalledByGraph_node9"><a xlink:href="../interface/operator (-).html" xlink:title="operator (&#45;)">
+<polygon fill="#a7506f" stroke="#a7506f" points="82.39,-24.27 10.12,-24.27 10.12,0 82.39,0 82.39,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="46.26" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">operator (&#45;)</text>
+</a>
+</g>
+</g>
+<!-- interface~operator (&#45;)&#45;&gt;proc~torch_tensor_subtract -->
+<g id="proc~~torch_tensor_dtype_mismatch_error~~CalledByGraph_edge10" class="edge">
+<title>interface~operator (&#45;)&#45;&gt;proc~torch_tensor_subtract</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M82.71,-12.13C93.14,-12.13 104.96,-12.13 116.86,-12.13"/>
+<polygon fill="#000000" stroke="#000000" points="116.74,-15.64 126.74,-12.14 116.74,-8.64 116.74,-15.64"/>
+</g>
+<!-- interface~operator (ASTERISK) -->
+<g id="proc~~torch_tensor_dtype_mismatch_error~~CalledByGraph_node10" class="node">
+<title>interface~operator (ASTERISK)</title>
+<g id="a_proc~~torch_tensor_dtype_mismatch_error~~CalledByGraph_node10"><a xlink:href="../interface/operator (ASTERISK).html" xlink:title="operator (*)">
+<polygon fill="#a7506f" stroke="#a7506f" points="83.14,-66.27 9.37,-66.27 9.37,-42 83.14,-42 83.14,-66.27"/>
+<text xml:space="preserve" text-anchor="middle" x="46.26" y="-50.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">operator (*)</text>
+</a>
+</g>
+</g>
+<!-- interface~operator (ASTERISK)&#45;&gt;proc~torch_tensor_multiply -->
+<g id="proc~~torch_tensor_dtype_mismatch_error~~CalledByGraph_edge9" class="edge">
+<title>interface~operator (ASTERISK)&#45;&gt;proc~torch_tensor_multiply</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M83.44,-54.13C93.82,-54.13 105.52,-54.13 117.28,-54.13"/>
+<polygon fill="#000000" stroke="#000000" points="117.02,-57.64 127.02,-54.14 117.02,-50.64 117.02,-57.64"/>
+</g>
+<!-- interface~operator (SLASH) -->
+<g id="proc~~torch_tensor_dtype_mismatch_error~~CalledByGraph_node11" class="node">
+<title>interface~operator (SLASH)</title>
+<g id="a_proc~~torch_tensor_dtype_mismatch_error~~CalledByGraph_node11"><a xlink:href="../interface/operator (SLASH).html" xlink:title="operator (/)">
+<polygon fill="#a7506f" stroke="#a7506f" points="82.39,-108.27 10.12,-108.27 10.12,-84 82.39,-84 82.39,-108.27"/>
+<text xml:space="preserve" text-anchor="middle" x="46.26" y="-92.54" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">operator (/)</text>
+</a>
+</g>
+</g>
+<!-- interface~operator (SLASH)&#45;&gt;proc~torch_tensor_divide -->
+<g id="proc~~torch_tensor_dtype_mismatch_error~~CalledByGraph_edge8" class="edge">
+<title>interface~operator (SLASH)&#45;&gt;proc~torch_tensor_divide</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M82.71,-96.14C94.76,-96.14 108.66,-96.14 122.4,-96.14"/>
+<polygon fill="#000000" stroke="#000000" points="122.34,-99.64 132.34,-96.14 122.34,-92.64 122.34,-99.64"/>
+</g>
+</g>
+</svg>
+</div>          <div>
+            <a type="button" class="graph-help" data-bs-toggle="modal" href="#CalledByGraph-help-text">Help</a>
+          </div>
+          <div class="modal fade" id="CalledByGraph-help-text" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h4 class="modal-title" id="-graph-help-label">Graph Key</h4>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+<p>Nodes of different colours represent the following: </p>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (0)
+ -->
+<!-- Title: Graph Key Pages: 1 -->
+<svg width="641pt" height="28pt"
+ viewBox="0.00 0.00 641.00 28.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(0.873868 0.873868) rotate(0) translate(4 28.27)">
+<title>Graph Key</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 729.52,-28.27 729.52,4 -4,4"/>
+<!-- Subroutine -->
+<g id="node1" class="node">
+<title>Subroutine</title>
+<polygon fill="#d9534f" stroke="#d9534f" points="69.27,-24.27 0,-24.27 0,0 69.27,0 69.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="34.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Subroutine</text>
+</g>
+<!-- Function -->
+<g id="node2" class="node">
+<title>Function</title>
+<polygon fill="#d94e8f" stroke="#d94e8f" points="143.89,-24.27 87.38,-24.27 87.38,0 143.89,0 143.89,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="115.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Function</text>
+</g>
+<!-- Interface -->
+<g id="node3" class="node">
+<title>Interface</title>
+<polygon fill="#a7506f" stroke="#a7506f" points="221.39,-24.27 161.88,-24.27 161.88,0 221.39,0 221.39,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="191.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Interface</text>
+</g>
+<!-- Type Bound Procedure -->
+<g id="node4" class="node">
+<title>Type Bound Procedure</title>
+<polygon fill="#a7506f" stroke="#a7506f" points="368.27,-24.27 239,-24.27 239,0 368.27,0 368.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="303.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Type Bound Procedure</text>
+</g>
+<!-- Unknown Procedure Type -->
+<g id="node5" class="node">
+<title>Unknown Procedure Type</title>
+<polygon fill="#777777" stroke="#777777" points="529.39,-24.27 385.88,-24.27 385.88,0 529.39,0 529.39,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="457.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Unknown Procedure Type</text>
+</g>
+<!-- Program -->
+<g id="node6" class="node">
+<title>Program</title>
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="603.89,-24.27 547.38,-24.27 547.38,0 603.89,0 603.89,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="575.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Program</text>
+</g>
+<!-- This Page&#39;s Entity -->
+<g id="node7" class="node">
+<title>This Page&#39;s Entity</title>
+<polygon fill="none" stroke="black" points="725.52,-24.27 621.75,-24.27 621.75,0 725.52,0 725.52,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="673.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">This Page&#39;s Entity</text>
+</g>
+</g>
+</svg>
+
+<p>Solid arrows point from a procedure to one which it calls. Dashed 
+arrows point from an interface to procedures which implement that interface.
+This could include the module procedures in a generic interface or the
+implementation in a submodule of an interface in a parent module.
+</p>
+ </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <br>
+
+
+    
+    
+
+    
+    
+
+
+
+    
+    <section>
+    <h2><span class="anchor" id="src"></span>Source Code</h2>
+    <div class="hl codehilite"><pre><span></span><span class="w">  </span><span class="k">function </span><span class="n">torch_tensor_dtype_mismatch_error</span><span class="p">(</span><span class="n">tensor1</span><span class="p">,</span><span class="w"> </span><span class="n">tensor2</span><span class="p">,</span><span class="w"> </span><span class="n">operation</span><span class="p">)</span><span class="w"> </span><span class="k">result</span><span class="p">(</span><span class="n">error_message</span><span class="p">)</span>
+<span class="w">    </span><span class="k">type</span><span class="p">(</span><span class="n">torch_tensor</span><span class="p">),</span><span class="w"> </span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">tensor1</span><span class="w">      </span><span class="c">!! First tensor to compare</span>
+<span class="w">    </span><span class="k">type</span><span class="p">(</span><span class="n">torch_tensor</span><span class="p">),</span><span class="w"> </span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">tensor2</span><span class="w">      </span><span class="c">!! Second tensor to compare</span>
+<span class="w">    </span><span class="kt">character</span><span class="p">(</span><span class="nb">len</span><span class="o">=*</span><span class="p">),</span><span class="w"> </span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">operation</span><span class="w">      </span><span class="c">!! Name of the operation, e.g. "add"</span>
+<span class="w">    </span><span class="kt">character</span><span class="p">(</span><span class="nb">len</span><span class="o">=</span><span class="p">:),</span><span class="w"> </span><span class="k">allocatable</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">error_message</span><span class="w"> </span><span class="c">!! Error message, empty if the data types match</span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">tensor1</span><span class="p">%</span><span class="n">dtype</span><span class="p">()</span><span class="w"> </span><span class="o">/=</span><span class="w"> </span><span class="n">tensor2</span><span class="p">%</span><span class="n">dtype</span><span class="p">())</span><span class="w"> </span><span class="k">then</span>
+<span class="k">      </span><span class="n">error_message</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Error :: cannot "</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="n">operation</span><span class="w"> </span><span class="o">//</span><span class="w"> </span><span class="s2">" tensors with different data types"</span>
+<span class="w">    </span><span class="k">else</span>
+<span class="k">      </span><span class="n">error_message</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">""</span>
+<span class="w">    </span><span class="k">end if</span>
+<span class="k">  end function </span><span class="n">torch_tensor_dtype_mismatch_error</span>
+</pre></div>
+
+    </section>
+    <br>
+    
+    </div>
+  </div>
+
+      <hr>
+    </div> <!-- /container -->
+    <footer>
+      <div class="container">
+        <div class="row justify-content-between">
+          <div class="col">
+            <p>
+              FTorch
+ was developed by ICCS Cambridge<br>              &copy; 2026 <a rel="license" href="https://opensource.org/licenses/MIT">MIT</a>
+</p>
+          </div>
+          <div class="col">
+            <p class="text-end">
+              Documentation generated by
+              <a href="https://github.com/Fortran-FOSS-Programmers/ford">FORD</a>
+            </p>
+          </div>
+        </div>
+        <br>
+      </div> <!-- /container -->
+    </footer>
+  </body>
+</html>
