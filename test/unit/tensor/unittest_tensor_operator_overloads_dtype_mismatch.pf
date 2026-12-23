@@ -1,0 +1,95 @@
+!| Unit tests for the data type check used by FTorch's overloaded operators.
+!
+!  The overloaded operators stop the program when given tensors with different
+!  data types, which pFUnit cannot catch, so these tests check the error message
+!  returned by the helper that the operators use to detect a mismatch.
+!
+!  * License
+!    FTorch is released under an MIT license.
+!    See the [LICENSE](https://github.com/Cambridge-ICCS/FTorch/blob/main/LICENSE)
+!    file for details.
+module unittest_tensor_operator_overloads_dtype_mismatch
+  use funit
+  use ftorch_devices, only: torch_kCPU
+  use ftorch_types, only: torch_kFloat32, torch_kFloat64, torch_kInt32
+  use ftorch_tensor, only: torch_tensor, torch_tensor_delete, torch_tensor_dtype_mismatch_error, &
+                           torch_tensor_empty
+  use, intrinsic :: iso_fortran_env, only: int64
+
+  implicit none
+
+  public
+
+  ! All unit tests in this module run on CPU
+  integer, parameter :: device_type = torch_kCPU
+
+  ! Names of the operations that use the data type check
+  character(len=8), dimension(5), parameter :: operations = &
+    ["assign  ", "add     ", "subtract", "multiply", "divide  "]
+
+contains
+
+  ! Create a 2x3 tensor with the given data type
+  subroutine create_tensor(tensor, dtype)
+    type(torch_tensor), intent(out) :: tensor
+    integer, intent(in) :: dtype
+    integer(kind=int64), dimension(2), parameter :: tensor_shape = [2, 3]
+
+    call torch_tensor_empty(tensor, 2, tensor_shape, dtype, device_type)
+  end subroutine create_tensor
+
+  @test
+  subroutine test_matching_dtypes()
+    type(torch_tensor) :: tensor1, tensor2
+    integer :: i
+
+    call create_tensor(tensor1, torch_kFloat32)
+    call create_tensor(tensor2, torch_kFloat32)
+
+    do i = 1, size(operations)
+      @assertEqual("", torch_tensor_dtype_mismatch_error(tensor1, tensor2, trim(operations(i))))
+    end do
+
+    call torch_tensor_delete(tensor1)
+    call torch_tensor_delete(tensor2)
+  end subroutine test_matching_dtypes
+
+  @test
+  subroutine test_mismatched_real_kinds()
+    type(torch_tensor) :: tensor1, tensor2
+    character(len=:), allocatable :: expected, message
+    integer :: i
+
+    call create_tensor(tensor1, torch_kFloat32)
+    call create_tensor(tensor2, torch_kFloat64)
+
+    do i = 1, size(operations)
+      expected = "Error :: cannot " // trim(operations(i)) // " tensors with different data types"
+      message = torch_tensor_dtype_mismatch_error(tensor1, tensor2, trim(operations(i)))
+      @assertEqual(expected, message)
+    end do
+
+    call torch_tensor_delete(tensor1)
+    call torch_tensor_delete(tensor2)
+  end subroutine test_mismatched_real_kinds
+
+  @test
+  subroutine test_mismatched_integer_and_real()
+    type(torch_tensor) :: tensor1, tensor2
+    character(len=:), allocatable :: expected, message
+    integer :: i
+
+    call create_tensor(tensor1, torch_kInt32)
+    call create_tensor(tensor2, torch_kFloat32)
+
+    do i = 1, size(operations)
+      expected = "Error :: cannot " // trim(operations(i)) // " tensors with different data types"
+      message = torch_tensor_dtype_mismatch_error(tensor1, tensor2, trim(operations(i)))
+      @assertEqual(expected, message)
+    end do
+
+    call torch_tensor_delete(tensor1)
+    call torch_tensor_delete(tensor2)
+  end subroutine test_mismatched_integer_and_real
+
+end module unittest_tensor_operator_overloads_dtype_mismatch

@@ -5025,11 +5025,28 @@ contains
   ! --- Overloaded operators acting on tensors
   ! ============================================================================
 
+  !> Checks whether two tensors have the same data type, as required by the overloaded operators.
+  !  Returns an error message naming the operation if the data types differ, or an empty string
+  !  if they match.
+  function torch_tensor_dtype_mismatch_error(tensor1, tensor2, operation) result(error_message)
+    type(torch_tensor), intent(in) :: tensor1      !! First tensor to compare
+    type(torch_tensor), intent(in) :: tensor2      !! Second tensor to compare
+    character(len=*), intent(in) :: operation      !! Name of the operation, e.g. "add"
+    character(len=:), allocatable :: error_message !! Error message, empty if the data types match
+
+    if (tensor1%dtype() /= tensor2%dtype()) then
+      error_message = "Error :: cannot " // operation // " tensors with different data types"
+    else
+      error_message = ""
+    end if
+  end function torch_tensor_dtype_mismatch_error
+
   !> Overloads assignment operator for tensors.
   impure elemental subroutine torch_tensor_assign(output, input)
     use, intrinsic :: iso_c_binding, only : c_associated
     type(torch_tensor), intent(in) :: input      !! Tensor whose values are to be used
     type(torch_tensor), intent(inout) :: output  !! Tensor to assign values to
+    character(len=:), allocatable :: error_message
 
     interface
       subroutine torch_tensor_assign_c(output_c, input_c) bind(c, name = "torch_tensor_assign")
@@ -5057,8 +5074,9 @@ contains
         write(*,*) "Error :: cannot assign tensors with different device indices"
         stop 1
       end if
-      if (input%dtype() /= output%dtype()) then
-        write(*,*) "Error :: cannot assign tensors with different data types"
+      error_message = torch_tensor_dtype_mismatch_error(output, input, "assign")
+      if (len(error_message) > 0) then
+        write(*,*) error_message
         stop 1
       end if
     end if
@@ -5071,6 +5089,7 @@ contains
     type(torch_tensor), intent(in) :: tensor1  !! First tensor to be added
     type(torch_tensor), intent(in) :: tensor2  !! Second tensor to be added
     type(torch_tensor) :: output               !! Tensor to hold the sum
+    character(len=:), allocatable :: error_message
 
     interface
       subroutine torch_tensor_add_c(output_c, tensor1_c, tensor2_c) &
@@ -5091,8 +5110,9 @@ contains
       write(*,*) "Error :: cannot add tensors with different device indices"
       stop 1
     end if
-    if (tensor1%dtype() /= tensor2%dtype()) then
-      write(*,*) "Error :: cannot add tensors with different data types"
+    error_message = torch_tensor_dtype_mismatch_error(tensor1, tensor2, "add")
+    if (len(error_message) > 0) then
+      write(*,*) error_message
       stop 1
     end if
 
@@ -5134,6 +5154,7 @@ contains
     type(torch_tensor), intent(in) :: tensor1  !! First tensor for the subtraction
     type(torch_tensor), intent(in) :: tensor2  !! Second tensor for the subtraction
     type(torch_tensor) :: output               !! Tensor to hold the difference
+    character(len=:), allocatable :: error_message
 
     interface
       subroutine torch_tensor_subtract_c(output_c, tensor1_c, tensor2_c) &
@@ -5154,8 +5175,9 @@ contains
       write(*,*) "Error :: cannot subtract tensors with different device indices"
       stop 1
     end if
-    if (tensor1%dtype() /= tensor2%dtype()) then
-      write(*,*) "Error :: cannot subtract tensors with different data types"
+    error_message = torch_tensor_dtype_mismatch_error(tensor1, tensor2, "subtract")
+    if (len(error_message) > 0) then
+      write(*,*) error_message
       stop 1
     end if
 
@@ -5174,6 +5196,7 @@ contains
     type(torch_tensor), intent(in) :: tensor1  !! First tensor to be multiplied
     type(torch_tensor), intent(in) :: tensor2  !! Second tensor to be multiplied
     type(torch_tensor) :: output               !! Tensor to hold the product
+    character(len=:), allocatable :: error_message
 
     if (tensor1%device_type() /= tensor2%device_type()) then
       write(*,*) "Error :: cannot multiply tensors with different device types"
@@ -5183,8 +5206,9 @@ contains
       write(*,*) "Error :: cannot multiply tensors with different device indices"
       stop 1
     end if
-    if (tensor1%dtype() /= tensor2%dtype()) then
-      write(*,*) "Error :: cannot multiply tensors with different data types"
+    error_message = torch_tensor_dtype_mismatch_error(tensor1, tensor2, "multiply")
+    if (len(error_message) > 0) then
+      write(*,*) error_message
       stop 1
     end if
 
@@ -5203,6 +5227,7 @@ contains
     type(torch_tensor), intent(in) :: tensor1  !! First tensor for the division
     type(torch_tensor), intent(in) :: tensor2  !! Second tensor for the division
     type(torch_tensor) :: output               !! Tensor to hold the quotient
+    character(len=:), allocatable :: error_message
 
     if (tensor1%device_type() /= tensor2%device_type()) then
       write(*,*) "Error :: cannot divide tensors with different device types"
@@ -5212,8 +5237,9 @@ contains
       write(*,*) "Error :: cannot divide tensors with different device indices"
       stop 1
     end if
-    if (tensor1%dtype() /= tensor2%dtype()) then
-      write(*,*) "Error :: cannot divide tensors with different data types"
+    error_message = torch_tensor_dtype_mismatch_error(tensor1, tensor2, "divide")
+    if (len(error_message) > 0) then
+      write(*,*) error_message
       stop 1
     end if
 
