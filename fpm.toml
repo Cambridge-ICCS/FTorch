@@ -66,6 +66,3 @@ macros = [
 
 [preprocess.fypp]
 directories = ["src"]
-
-[dependencies]
-mpi = "*"

@@ -267,9 +267,8 @@ Install fpm using the
 [fpm installation instructions](https://fpm.fortran-lang.org/install/index.html).
 It is also included in FTorch's Python dependencies, so the `pip install .`
 command in [Python dependencies](#python-dependencies) provides it. The
-compilers and LibTorch/PyTorch requirements are the same as for CMake. In
-addition, MPI must be installed with wrappers and modules compatible with the
-selected compilers because FTorch's fpm manifest declares an MPI dependency.
+compilers and LibTorch/PyTorch requirements are the same as for CMake. MPI is
+not required to build the FTorch library with fpm.
 
 #### Configuration and compilation
 
