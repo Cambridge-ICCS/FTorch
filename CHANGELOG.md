@@ -32,6 +32,13 @@ For specific details see the [FTorch online documentation](https://cambridge-icc
 
 ### Changed
 
+- The `requires_grad` argument of `torch_model_load` is now applied to the
+  model parameters. Previously, loaded parameters always had
+  `requires_grad=.true.`; they now default to `.false.`, so pass
+  `requires_grad=.true.` when differentiating with respect to, or training, the
+  model parameters in
+  [#684](https://github.com/Cambridge-ICCS/FTorch/pull/684)
+
 ### Removed
 
 ### Fixed

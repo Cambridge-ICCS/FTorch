@@ -48,6 +48,13 @@ and the modified ML model is written out to the same TorchScript file at the
 end of the Fortran program. This way, the model can be trained in multiple
 Fortran runs, with the same model being read.
 
+When loading the model for training, pass `requires_grad=.true.` (and
+`is_training=.true.`) to
+[[ftorch_model(module):torch_model_load(subroutine)]]. The `requires_grad`
+argument sets the `requires_grad` property of every parameter of the loaded
+model, so with its default value of `.false.` the model parameters will not
+track gradients and cannot be trained.
+
 Upon completing the training, write the trained model out in TorchScript format
 using [[ftorch_model(module):torch_model_save(subroutine)]].
 

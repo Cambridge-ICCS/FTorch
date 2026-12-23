@@ -131,8 +131,9 @@ contains
     call torch_tensor_empty(output_tensors(1), ndims, tensor_shape, dtype, device_type, &
                             device_index)
 
-    ! Load the test model from file
-    call torch_model_load(model, trim(filename), device_type)
+    ! Load the test model from file, with the same requires_grad setting for its parameters
+    call torch_model_load(model, trim(filename), device_type, device_index, &
+                          this%param%requires_grad)
 
     ! Propagate the input tensor through the model
     call torch_model_forward(model, input_tensors, output_tensors, this%param%requires_grad)
