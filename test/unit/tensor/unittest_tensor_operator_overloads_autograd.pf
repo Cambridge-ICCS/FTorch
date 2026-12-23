@@ -77,8 +77,9 @@ contains
     string = str
   end function toString
 
-  ! Unit test for the derivative of the assignment operator
-  @test(testParameters={get_parameters_short()})
+  ! Unit test for the derivative of the assignment operator, where the switch parameter determines
+  ! whether the output tensor requires grad before the assignment
+  @test(testParameters={get_parameters_full()})
   subroutine test_assign(this)
 
     implicit none
@@ -94,10 +95,12 @@ contains
     ! Create a tensor based off an input array
     call torch_tensor_from_array(a, in_data, device_type, requires_grad=.true.)
 
-    ! Create another empty tensor and assign it to the first using the overloaded assignment
-    ! operator
-    call torch_tensor_empty(Q, ndims, tensor_shape, dtype, device_type)
+    ! Create another empty tensor, which requires grad if the switch is set, and assign it to the
+    ! first using the overloaded assignment operator
+    call torch_tensor_empty(Q, ndims, tensor_shape, dtype, device_type, &
+                            requires_grad=this%param%switch)
     Q = a
+    @assertTrue(Q%requires_grad())
 
     ! Create an external gradient filled with ones
     call torch_tensor_ones(external_gradient, ndims, tensor_shape, dtype, device_type)
