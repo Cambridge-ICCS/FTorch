@@ -76,6 +76,12 @@ contains
     ]
   end function get_parameters_requires_grad
 
+  ! A fixture comprised of a single parameter set
+  function get_parameters_short() result(params)
+    type(TestParametersType), allocatable :: params(:)
+    params = [TestParametersType(.false.,.false.,1)]
+  end function get_parameters_short
+
   ! Function for representing a parameter set as a string
   function toString(this) result(string)
     class(TestParametersType), intent(in) :: this
@@ -201,6 +207,50 @@ contains
     @assertTrue(allclose(out_data, expected, test_name="test_ones"))
 
   end subroutine test_ones
+
+  ! Unit test for the torch_tensor_from_array subroutine with requires_grad set, checking that the
+  ! tensor created on the CUDA device is the one that receives the gradient
+  @test(testParameters={get_parameters_short()})
+  subroutine test_from_array_requires_grad(this)
+    use ftorch_tensor, only: torch_tensor_backward, torch_tensor_empty, &
+                             torch_tensor_get_gradient, torch_tensor_ones
+
+    implicit none
+
+    class(TestCaseType), intent(inout) :: this
+    type(torch_tensor) :: gpu_tensor, Q, external_gradient, gradient, host_gradient
+    integer, parameter :: ndims = 2
+    integer(int64), dimension(2), parameter :: tensor_shape = [2, 3]
+    real(wp), dimension(2,3), target :: in_data, out_data
+    real(wp), dimension(2,3) :: expected
+
+    ! Create an arbitrary input array
+    in_data(:,:) = reshape([1.0, 2.0, 3.0, 4.0, 5.0, 6.0], [2, 3])
+
+    ! Create a tensor on the CUDA device based off the input array, with requires_grad set
+    call torch_tensor_from_array(gpu_tensor, in_data, device_type, device_index, &
+                                 requires_grad=.true.)
+    @assertTrue(gpu_tensor%requires_grad())
+
+    ! Assign the tensor to a tensor that has not been constructed and apply back-propagation with an
+    ! external gradient filled with ones
+    Q = gpu_tensor
+    call torch_tensor_ones(external_gradient, ndims, tensor_shape, dtype, device_type, &
+                           device_index)
+    call torch_tensor_backward(Q, external_gradient)
+
+    ! Retrieve the gradient on the CUDA device and move it to the host for comparison
+    call torch_tensor_empty(gradient, ndims, tensor_shape, dtype, device_type, device_index)
+    call torch_tensor_get_gradient(gradient, gpu_tensor)
+    call torch_tensor_from_array(host_gradient, out_data, host_type)
+    call torch_tensor_to(gradient, host_gradient)
+
+    ! Check the computed gradient takes the expected value:
+    !   Q(a) = a => dQ/da = 1
+    expected(:,:) = 1.0
+    @assertTrue(allclose(out_data, expected, test_name="test_from_array_requires_grad"))
+
+  end subroutine test_from_array_requires_grad
 
   ! Unit test for destroying tensors, both manually with torch_tensor_delete and automatically (via
   ! torch_tensor's destructor)
