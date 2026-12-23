@@ -11,6 +11,8 @@ For specific details see the [FTorch online documentation](https://cambridge-icc
 
 ### Added
 
+- Add support for building FTorch with `fpm` in
+  [#599](https://github.com/Cambridge-ICCS/FTorch/pull/599)
 - Installed a CMake package version file so consumers can request a compatible
   FTorch version with `find_package` in
   [#677](https://github.com/Cambridge-ICCS/FTorch/pull/677)
