@@ -31,6 +31,10 @@ on:
     paths:
       # This workflow
       - '.github/workflows/test_suite_ubuntu_cuda_gnu.yml'
+      # Specific unit tests
+      - 'test/unit/tensor/unittest_tensor_constructors_destructors_cuda.pf'
+      - 'test/unit/tensor/unittest_tensor_manipulation_cuda.pf'
+      - 'test/unit/tensor/unittest_tensor_interrogation_cuda.pf'
       # Specific integration tests
       - 'examples/07_MultiGPU/*.py'
       - 'examples/07_MultiGPU/*.f90'
