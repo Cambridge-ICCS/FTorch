@@ -11,6 +11,10 @@ For specific details see the [FTorch online documentation](https://cambridge-icc
 
 ### Added
 
+- Added unit tests checking that derivatives computed through
+  `torch_model_forward` match analytic values, with respect to both the input
+  and the model parameters, in
+  [#685](https://github.com/Cambridge-ICCS/FTorch/pull/685)
 - Installed a CMake package version file so consumers can request a compatible
   FTorch version with `find_package` in
   [#677](https://github.com/Cambridge-ICCS/FTorch/pull/677)
