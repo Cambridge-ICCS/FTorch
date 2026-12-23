@@ -162,6 +162,10 @@ For specific details see the <a href="https://cambridge-iccs.github.io/FTorch/pa
 <h2 id="unreleased"><a href="https://github.com/Cambridge-ICCS/FTorch/compare/v2.0.0...HEAD">Unreleased</a></h2>
 <h3 id="added">Added</h3>
 <ul>
+<li>Added unit tests checking that derivatives computed through
+  <code>torch_model_forward</code> match analytic values, with respect to both the input
+  and the model parameters, in
+  <a href="https://github.com/Cambridge-ICCS/FTorch/pull/685">#685</a></li>
 <li>Installed a CMake package version file so consumers can request a compatible
   FTorch version with <code>find_package</code> in
   <a href="https://github.com/Cambridge-ICCS/FTorch/pull/677">#677</a></li>
