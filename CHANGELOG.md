@@ -55,6 +55,10 @@ For specific details see the [FTorch online documentation](https://cambridge-icc
 - Fixed MPI example tests failing on ubuntu-26.04 runners: force the sockets
   libfabric provider for Intel MPI and run gfortran 11-14 jobs on ubuntu-24.04,
   in [#669](https://github.com/Cambridge-ICCS/FTorch/pull/669)
+- Fixed tensors created from arrays on a GPU with `requires_grad` not being
+  autograd leaves, so their gradients were never populated and optimizers
+  rejected them, in
+  [#681](https://github.com/Cambridge-ICCS/FTorch/pull/681)
 
 ### Patch Releases
 
