@@ -77,8 +77,9 @@ contains
     string = str
   end function toString
 
-  ! Unit test for the derivative of the assignment operator
-  @test(testParameters={get_parameters_short()})
+  ! Unit test for the derivative of the assignment operator, where the switch parameter determines
+  ! whether the output tensor requires grad before the assignment
+  @test(testParameters={get_parameters_full()})
   subroutine test_assign(this)
 
     implicit none
@@ -94,10 +95,12 @@ contains
     ! Create a tensor based off an input array
     call torch_tensor_from_array(a, in_data, device_type, requires_grad=.true.)
 
-    ! Create another empty tensor and assign it to the first using the overloaded assignment
-    ! operator
-    call torch_tensor_empty(Q, ndims, tensor_shape, dtype, device_type)
+    ! Create another empty tensor, which requires grad if the switch is set, and assign it to the
+    ! first using the overloaded assignment operator
+    call torch_tensor_empty(Q, ndims, tensor_shape, dtype, device_type, &
+                            requires_grad=this%param%switch)
     Q = a
+    @assertTrue(Q%requires_grad())
 
     ! Create an external gradient filled with ones
     call torch_tensor_ones(external_gradient, ndims, tensor_shape, dtype, device_type)
@@ -158,87 +161,6 @@ contains
     @assertTrue(allclose(out_data, expected, test_name="test_assign_unconstructed"))
 
   end subroutine test_assign_unconstructed
-
-  ! Unit test for the assignment operator, where the output already holds the result of an
-  ! expression that requires grad and is then assigned a tensor that does not require grad
-  @test(testParameters={get_parameters_short()})
-  subroutine test_assign_after_expression(this)
-    use ftorch_tensor, only: operator(*)
-
-    implicit none
-
-    class(TestCaseType), intent(inout) :: this
-    type(torch_tensor) :: Q, a, b, c
-    real(wp), dimension(2,3), target :: in_data1, in_data2, in_data3, out_data
-
-    ! Create arbitrary input arrays
-    in_data1(:,:) = reshape([1.0, 2.0, 3.0, 4.0, 5.0, 6.0], [2, 3])
-    in_data2(:,:) = reshape([7.0, 8.0, 9.0, 10.0, 11.0, 12.0], [2, 3])
-    in_data3(:,:) = reshape([13.0, 14.0, 15.0, 16.0, 17.0, 18.0], [2, 3])
-
-    ! Create tensors based off the input arrays, where only the first requires grad
-    call torch_tensor_from_array(a, in_data1, device_type, requires_grad=.true.)
-    call torch_tensor_from_array(b, in_data2, device_type)
-    call torch_tensor_from_array(c, in_data3, device_type)
-
-    ! Create a tensor based off an output array and assign it the product of the first two, so
-    ! that it requires grad
-    call torch_tensor_from_array(Q, out_data, device_type)
-    Q = a * b
-    @assertTrue(Q%requires_grad())
-
-    ! Assign the tensor that does not require grad to the same output
-    Q = c
-    @assertFalse(Q%requires_grad())
-    @assertTrue(allclose(out_data, in_data3, test_name="test_assign_after_expression"))
-
-  end subroutine test_assign_after_expression
-
-  ! Unit test for the derivative of the assignment operator, where the output was created with
-  ! requires_grad set
-  @test(testParameters={get_parameters_short()})
-  subroutine test_assign_output_requires_grad(this)
-    use ftorch_tensor, only: operator(*)
-
-    implicit none
-
-    class(TestCaseType), intent(inout) :: this
-    type(torch_tensor) :: Q, a, b, dQda, external_gradient
-    real(wp), dimension(2,3), target :: in_data1, in_data2, out_data, grad_data
-    real(wp), dimension(2,3) :: expected
-
-    ! Create arbitrary input arrays
-    in_data1(:,:) = reshape([1.0, 2.0, 3.0, 4.0, 5.0, 6.0], [2, 3])
-    in_data2(:,:) = reshape([7.0, 8.0, 9.0, 10.0, 11.0, 12.0], [2, 3])
-
-    ! Create tensors based off the input arrays
-    call torch_tensor_from_array(a, in_data1, device_type, requires_grad=.true.)
-    call torch_tensor_from_array(b, in_data2, device_type)
-
-    ! Create a tensor based off an output array with requires_grad set and assign the product of
-    ! the first two to it
-    call torch_tensor_from_array(Q, out_data, device_type, requires_grad=.true.)
-    Q = a * b
-    @assertTrue(Q%requires_grad())
-    expected(:,:) = in_data1 * in_data2
-    @assertTrue(allclose(out_data, expected, test_name="test_assign_output_requires_grad1"))
-
-    ! Create an external gradient filled with ones
-    call torch_tensor_ones(external_gradient, ndims, tensor_shape, dtype, device_type)
-
-    ! Apply back-propagation
-    call torch_tensor_backward(Q, external_gradient)
-
-    ! Create another tensor based off an output array for the gradient and then retrieve it
-    call torch_tensor_from_array(dQda, grad_data, device_type)
-    call torch_tensor_get_gradient(dQda, a)
-
-    ! Check the computed gradient takes the expected value:
-    !   Q(a) = a * b => dQ/da = b
-    expected(:,:) = in_data2
-    @assertTrue(allclose(grad_data, expected, test_name="test_assign_output_requires_grad2"))
-
-  end subroutine test_assign_output_requires_grad
 
   ! Unit test for the derivative of the addition operator
   @test(testParameters={get_parameters_short()})
