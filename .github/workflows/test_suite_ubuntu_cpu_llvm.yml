@@ -89,17 +89,21 @@ jobs:
           sudo apt update
           sudo apt install -y openmpi-bin openmpi-common libopenmpi-dev
 
-        # NOTE: Attempting to build pFUnit with LFortran gives
-        #      'Unrecognized Fortran compiler.  Please use ifort, gfortran, NAG, PGI, or XL.'
       - name: Install pFUnit
         run: |
+          . ftorch/bin/activate
+          if [ "${{ matrix.compiler }}" == "lfortran" ]; then
+            FC="lfortran"
+          else
+            FC="flang-${{ matrix.flang_version }}"
+          fi
           # TODO: Avoid version pinning (needed because version appears in install path)
           git clone -b "v${{ matrix.pfunit_version }}" https://github.com/Goddard-Fortran-Ecosystem/pFUnit.git
           mkdir pFUnit/build
           cd pFUnit/build
           cmake .. \
             -DCMAKE_C_COMPILER="clang-${{ matrix.flang_version }}" \
-            -DCMAKE_Fortran_COMPILER="flang-${{ matrix.flang_version }}" \
+            -DCMAKE_Fortran_COMPILER="${FC}" \
             -DSKIP_MPI=YES \
             -DSKIP_OPENMP=YES
           make -j 4 install
