@@ -5057,6 +5057,10 @@ contains
         write(*,*) "Error :: cannot assign tensors with different device indices"
         stop 1
       end if
+      if (input%dtype() /= output%dtype()) then
+        write(*,*) "Error :: cannot assign tensors with different data types"
+        stop 1
+      end if
     end if
     call torch_tensor_assign_c(output%p, input%p)
   end subroutine torch_tensor_assign
@@ -5085,6 +5089,10 @@ contains
     end if
     if (tensor1%device_index() /= tensor2%device_index()) then
       write(*,*) "Error :: cannot add tensors with different device indices"
+      stop 1
+    end if
+    if (tensor1%dtype() /= tensor2%dtype()) then
+      write(*,*) "Error :: cannot add tensors with different data types"
       stop 1
     end if
 
@@ -5146,6 +5154,10 @@ contains
       write(*,*) "Error :: cannot subtract tensors with different device indices"
       stop 1
     end if
+    if (tensor1%dtype() /= tensor2%dtype()) then
+      write(*,*) "Error :: cannot subtract tensors with different data types"
+      stop 1
+    end if
 
     if (.not. c_associated(output%p)) then
       call torch_tensor_empty(output, tensor1%rank(), tensor1%shape(), &
@@ -5171,6 +5183,10 @@ contains
       write(*,*) "Error :: cannot multiply tensors with different device indices"
       stop 1
     end if
+    if (tensor1%dtype() /= tensor2%dtype()) then
+      write(*,*) "Error :: cannot multiply tensors with different data types"
+      stop 1
+    end if
 
     if (.not. c_associated(output%p)) then
       call torch_tensor_empty(output, tensor1%rank(), tensor1%shape(), &
@@ -5194,6 +5210,10 @@ contains
     end if
     if (tensor1%device_index() /= tensor2%device_index()) then
       write(*,*) "Error :: cannot divide tensors with different device indices"
+      stop 1
+    end if
+    if (tensor1%dtype() /= tensor2%dtype()) then
+      write(*,*) "Error :: cannot divide tensors with different data types"
       stop 1
     end if
 
