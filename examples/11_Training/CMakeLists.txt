@@ -56,6 +56,8 @@ if(CMAKE_BUILD_TESTS)
                   --output_model_file
                   ${PROJECT_BINARY_DIR}/torchscript_simplenet_model_cpu.pt
                   --test)
+  set_tests_properties(
+    example_training_pt2ts PROPERTIES DEPENDS example_training_simplenet)
 
   # 3. Check the Fortran training script runs successfully
   add_test(
@@ -66,7 +68,8 @@ if(CMAKE_BUILD_TESTS)
     WORKING_DIRECTORY ${PROJECT_BINARY_DIR})
   set_tests_properties(example_training_fortran
                        PROPERTIES PASS_REGULAR_EXPRESSION
-                       "Fortran training example ran successfully")
+                       "Fortran training example ran successfully"
+                       DEPENDS example_training_pt2ts)
 
   # 4. Plot results and check the plot file exists
   add_test(
@@ -74,4 +77,6 @@ if(CMAKE_BUILD_TESTS)
     COMMAND ${Python_EXECUTABLE} ${PROJECT_SOURCE_DIR}/plot.py &&
             ${CMAKE_COMMAND} -E test_file ${PROJECT_BINARY_DIR}/losses.png
     WORKING_DIRECTORY ${PROJECT_BINARY_DIR})
+  set_tests_properties(
+    example_training_plot PROPERTIES DEPENDS example_training_fortran)
 endif()

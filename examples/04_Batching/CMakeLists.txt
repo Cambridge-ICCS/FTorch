@@ -55,6 +55,8 @@ if(CMAKE_BUILD_TESTS)
                   --output_model_file
                   ${PROJECT_BINARY_DIR}/torchscript_batchingnet_model_cpu.pt
                   --test)
+  set_tests_properties(
+    example_batching_pt2ts PROPERTIES DEPENDS example_batching_batchingnet)
 
   # 3. Load the model and run in Python checking that outputs meet expectations
   add_test(
@@ -72,6 +74,7 @@ if(CMAKE_BUILD_TESTS)
     WORKING_DIRECTORY ${PROJECT_BINARY_DIR})
   set_tests_properties(
     example_batching_demo_fortran PROPERTIES PASS_REGULAR_EXPRESSION
-    "BatchingNet Fortran example ran successfully")
+    "BatchingNet Fortran example ran successfully"
+    DEPENDS example_batching_pt2ts)
 endif()
 

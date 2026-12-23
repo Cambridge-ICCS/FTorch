@@ -54,6 +54,8 @@ if(CMAKE_BUILD_TESTS)
                   --model_weights IMAGENET1K_V1
                   --precision float32
                   --test)
+  set_tests_properties(
+    example_resnet_pt2ts PROPERTIES DEPENDS example_resnet_resnet18)
 
   # 3. Check the model can be loaded from file and run in Python and that its
   #   outputs meet expectations
@@ -63,6 +65,8 @@ if(CMAKE_BUILD_TESTS)
             --filepath ${PROJECT_BINARY_DIR}
             --data_dir ${PROJECT_SOURCE_DIR}/data
     WORKING_DIRECTORY ${PROJECT_BINARY_DIR})
+  set_tests_properties(
+    example_resnet_resnet_infer_python PROPERTIES DEPENDS example_resnet_pt2ts)
 
   # 4. Check the model can be loaded from file and run in Fortran and that its
   #   outputs meet expectations
@@ -76,5 +80,6 @@ if(CMAKE_BUILD_TESTS)
     WORKING_DIRECTORY ${PROJECT_BINARY_DIR})
   set_tests_properties(
     example_resnet_resnet_infer_fortran PROPERTIES PASS_REGULAR_EXPRESSION
-    "ResNet18 example ran successfully")
+    "ResNet18 example ran successfully"
+    DEPENDS example_resnet_pt2ts)
 endif()

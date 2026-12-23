@@ -99,6 +99,9 @@ if(CMAKE_BUILD_TESTS)
           ${PROJECT_BINARY_DIR}/torchscript_multigpu_model_${DEVICE_LOW}.pt
           --device ${DEVICE_LOW}
           --test)
+  set_tests_properties(
+    example_multigpu_pt2ts_${DEVICE_LOW}
+    PROPERTIES DEPENDS example_multigpu_simplenet_${DEVICE_LOW})
 
   # 3. Check the model can be loaded from file and run on the specified devices
   #    in Python and that its outputs meet expectations
@@ -109,6 +112,9 @@ if(CMAKE_BUILD_TESTS)
             --device_type ${DEVICE_LOW}
             --filepath ${PROJECT_BINARY_DIR}
     WORKING_DIRECTORY ${PROJECT_BINARY_DIR})
+  set_tests_properties(
+    example_multigpu_infer_python_${DEVICE_LOW}
+    PROPERTIES DEPENDS example_multigpu_pt2ts_${DEVICE_LOW})
 
   # 4. Check the model can be loaded from file and run on the specified devices
   #    in Fortran and that its outputs meet expectations
@@ -122,5 +128,6 @@ if(CMAKE_BUILD_TESTS)
     WORKING_DIRECTORY ${PROJECT_BINARY_DIR})
   set_tests_properties(
     example_multigpu_infer_fortran_${DEVICE_LOW}
-    PROPERTIES PASS_REGULAR_EXPRESSION "MultiGPU example ran successfully")
+    PROPERTIES PASS_REGULAR_EXPRESSION "MultiGPU example ran successfully"
+    DEPENDS example_multigpu_pt2ts_${DEVICE_LOW})
 endif()
