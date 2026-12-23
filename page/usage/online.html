@@ -188,6 +188,12 @@ model that was created in step 2 is read in at the start of the Fortran program
 and the modified ML model is written out to the same TorchScript file at the
 end of the Fortran program. This way, the model can be trained in multiple
 Fortran runs, with the same model being read.</p>
+<p>When loading the model for training, pass <code>requires_grad=.true.</code> (and
+<code>is_training=.true.</code>) to
+<a href="../../proc/torch_model_load.html">torch_model_load</a>. The <code>requires_grad</code>
+argument sets the <code>requires_grad</code> property of every parameter of the loaded
+model, so with its default value of <code>.false.</code> the model parameters will not
+track gradients and cannot be trained.</p>
 <p>Upon completing the training, write the trained model out in TorchScript format
 using <a href="../../proc/torch_model_save.html">torch_model_save</a>.</p>
 <p>See the

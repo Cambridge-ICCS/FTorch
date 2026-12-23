@@ -182,6 +182,14 @@ For specific details see the <a href="https://cambridge-iccs.github.io/FTorch/pa
   <a href="https://github.com/Cambridge-ICCS/FTorch/pull/669">#669</a></li>
 </ul>
 <h3 id="changed">Changed</h3>
+<ul>
+<li>The <code>requires_grad</code> argument of <code>torch_model_load</code> is now applied to the
+  model parameters. Previously, loaded parameters always had
+  <code>requires_grad=.true.</code>; they now default to <code>.false.</code>, so pass
+  <code>requires_grad=.true.</code> when differentiating with respect to, or training, the
+  model parameters in
+  <a href="https://github.com/Cambridge-ICCS/FTorch/pull/684">#684</a></li>
+</ul>
 <h3 id="removed">Removed</h3>
 <h3 id="fixed">Fixed</h3>
 <ul>

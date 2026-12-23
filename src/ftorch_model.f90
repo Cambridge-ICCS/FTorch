@@ -38,7 +38,9 @@ contains
         !! Device type the tensor will live on (`torch_kCPU` or a GPU device type)
     integer(c_int), optional, intent(in) :: device_index  !! Device index for GPU devices
     logical, optional, intent(in) :: requires_grad
-        !! Whether gradients need to be computed for the created tensor
+        !! Whether gradients need to be computed with respect to the model parameters. This sets the
+        !! `requires_grad` property of every parameter of the loaded model (default `.false.`). Set
+        !! it to `.true.` when differentiating with respect to, or training, the model parameters.
     logical, optional, intent(in) :: is_training
         !! Whether the model is being trained, rather than evaluated
     integer(c_int) :: device_index_value

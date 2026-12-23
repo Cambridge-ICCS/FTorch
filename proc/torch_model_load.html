@@ -366,7 +366,9 @@ modules which it uses.
             <td>::</td>
             <td><strong>requires_grad</strong></td>
             <td>
-                <p>Whether gradients need to be computed for the created tensor</p>
+                <p>Whether gradients need to be computed with respect to the model parameters. This sets the
+<code>requires_grad</code> property of every parameter of the loaded model (default <code>.false.</code>). Set
+it to <code>.true.</code> when differentiating with respect to, or training, the model parameters.</p>
             </td>
         </tr>
         <tr>
@@ -410,7 +412,9 @@ modules which it uses.
 <span class="w">        </span><span class="c">!! Device type the tensor will live on (`torch_kCPU` or a GPU device type)</span>
 <span class="w">    </span><span class="kt">integer</span><span class="p">(</span><span class="kt">c_int</span><span class="p">),</span><span class="w"> </span><span class="k">optional</span><span class="p">,</span><span class="w"> </span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">device_index</span><span class="w">  </span><span class="c">!! Device index for GPU devices</span>
 <span class="w">    </span><span class="kt">logical</span><span class="p">,</span><span class="w"> </span><span class="k">optional</span><span class="p">,</span><span class="w"> </span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">requires_grad</span>
-<span class="w">        </span><span class="c">!! Whether gradients need to be computed for the created tensor</span>
+<span class="w">        </span><span class="c">!! Whether gradients need to be computed with respect to the model parameters. This sets the</span>
+<span class="w">        </span><span class="c">!! `requires_grad` property of every parameter of the loaded model (default `.false.`). Set</span>
+<span class="w">        </span><span class="c">!! it to `.true.` when differentiating with respect to, or training, the model parameters.</span>
 <span class="w">    </span><span class="kt">logical</span><span class="p">,</span><span class="w"> </span><span class="k">optional</span><span class="p">,</span><span class="w"> </span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">is_training</span>
 <span class="w">        </span><span class="c">!! Whether the model is being trained, rather than evaluated</span>
 <span class="w">    </span><span class="kt">integer</span><span class="p">(</span><span class="kt">c_int</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">device_index_value</span>

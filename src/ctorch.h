@@ -426,7 +426,8 @@ EXPORT_C void torch_optim_delete(torch_optim_t optim);
  * @param filename where TorchScript description of model is stored
  * @param device type used (cpu, CUDA, etc.)
  * @param device index for GPU devices
- * @param whether gradient is required
+ * @param whether gradient is required with respect to the model parameters (sets the
+ *        requires_grad property of every parameter of the loaded module)
  * @param whether model is being trained
  * @return Torch Module loaded in from file
  */
