@@ -8,7 +8,7 @@
 !    FTorch is released under an MIT license.
 !    See the [LICENSE](https://github.com/Cambridge-ICCS/FTorch/blob/main/LICENSE)
 !    file for details.
-module unittest_tensor_operator_overloads_dtype_mismatch
+module unittest_tensor_dtype_mismatch
   use funit
   use ftorch_devices, only: torch_kCPU
   use ftorch_types, only: torch_kFloat32, torch_kFloat64, torch_kInt32
@@ -92,4 +92,4 @@ contains
     call torch_tensor_delete(tensor2)
   end subroutine test_mismatched_integer_and_real
 
-end module unittest_tensor_operator_overloads_dtype_mismatch
+end module unittest_tensor_dtype_mismatch

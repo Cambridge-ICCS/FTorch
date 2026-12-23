@@ -11,8 +11,8 @@ add_pfunit_ctest(unittest_tensor_manipulation
 add_pfunit_ctest(unittest_operator_overloads
                  TEST_SOURCES unittest_tensor_operator_overloads.pf
                  LINK_LIBRARIES FTorch::ftorch)
-add_pfunit_ctest(unittest_operator_overloads_dtype_mismatch
-                 TEST_SOURCES unittest_tensor_operator_overloads_dtype_mismatch.pf
+add_pfunit_ctest(unittest_dtype_mismatch
+                 TEST_SOURCES unittest_tensor_dtype_mismatch.pf
                  LINK_LIBRARIES FTorch::ftorch)
 add_pfunit_ctest(unittest_operators
                  TEST_SOURCES unittest_tensor_operators.pf
