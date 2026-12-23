@@ -32,6 +32,9 @@ For specific details see the [FTorch online documentation](https://cambridge-icc
 
 ### Changed
 
+- Configured the GNU CUDA CI to run when unit tests related to CUDA change in
+  [#682](https://github.com/Cambridge-ICCS/FTorch/pull/682)
+
 ### Removed
 
 ### Fixed
