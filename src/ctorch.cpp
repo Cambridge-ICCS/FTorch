@@ -400,6 +400,15 @@ void torch_tensor_assign(torch_tensor_t output, const torch_tensor_t input) {
   validate_tensor(out, "Output tensor");
   validate_tensor(in, "Input tensor");
   torch::AutoGradMode enable_grad(in->requires_grad());
+  // NOTE: Assignment replaces the output, so any autograd state it holds from before
+  //       (e.g., from an earlier `Q = a * b`) is dropped first. Otherwise the in-place
+  //       copy below fails if the output is a leaf that requires grad, and the
+  //       requires_grad_ call below fails if the output is not a leaf but the input
+  //       does not require grad. detach() shares storage, so a Fortran array behind
+  //       the output is kept.
+  if (out->requires_grad()) {
+    *out = out->detach();
+  }
   // NOTE: The following line ensures that the output tensor continues to point to a
   //       Fortran array if it was set up to do so using torch_tensor_from_array. If
   //       it's removed then the Fortran array keeps its original value and is no

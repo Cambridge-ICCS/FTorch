@@ -204,6 +204,9 @@ For specific details see the <a href="https://cambridge-iccs.github.io/FTorch/pa
 <li>Fixed MPI example tests failing on ubuntu-26.04 runners: force the sockets
   libfabric provider for Intel MPI and run gfortran 11-14 jobs on ubuntu-24.04,
   in <a href="https://github.com/Cambridge-ICCS/FTorch/pull/669">#669</a></li>
+<li>Fixed a crash when assigning to a tensor that already requires grad, e.g.
+  <code>Q = a * b</code> followed by <code>Q = c</code>, in
+  <a href="https://github.com/Cambridge-ICCS/FTorch/pull/680">#680</a></li>
 </ul>
 <h3 id="patch-releases">Patch Releases</h3>
 <h2 id="200-2026-10-12"><a href="https://github.com/Cambridge-ICCS/FTorch/releases/tag/v2.0.0">2.0.0</a> - 2026-10-12</h2>
