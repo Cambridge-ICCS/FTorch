@@ -32,7 +32,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        nvhpc_version: ["26.9"]
+        nvhpc_version: ["26.11ng-beta"]
 
     # Terminate the job if it runs for more than 20 minutes
     timeout-minutes: 30
@@ -45,7 +45,9 @@ jobs:
           persist-credentials: true
         uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
 
-      # Install the NVIDIA HPC SDK (nvfortran, nvc, nvc++). We can't use the
+      # Install NVIDIA HPC SDK NG (Flang-based nvfortran, nvc, nvc++). The beta
+      # Fortran compiler supports Fortran 2018, unlike classic nvfortran.
+      # We can't use the
       # `fortran-lang/setup-fortran` action's `compiler: nvidia-hpc` option
       # because its internal `sudo gpg --dearmor` step silently fails on the
       # GitHub-hosted Ubuntu 24.04 runners, leaving apt unable to verify the
@@ -53,8 +55,8 @@ jobs:
       # the GPG keyring in a way that doesn't rely on sudo for gpg itself.
       - name: Install NVIDIA HPC SDK
         run: |
-          # Convert the version matrix entry (e.g. "26.9") to the package name
-          # form (e.g. "26-9")
+          # Convert the version matrix entry (e.g. "26.11ng-beta") to the package
+          # name form (e.g. "26-11ng-beta")
           nvhpc_pkg=nvhpc-$(echo "${{ matrix.nvhpc_version }}" | tr . -)
 
           # Install the NVIDIA HPC SDK GPG key into a location apt trusts. Run
@@ -62,19 +64,19 @@ jobs:
           # and pipe to sudo tee, then make the keyring world-readable so the
           # apt sandbox user (_apt) can read it.
           sudo install -m 0755 -d /etc/apt/keyrings
-          curl -fsSL https://developer.download.nvidia.com/hpc-sdk/ubuntu/DEB-GPG-KEY-NVIDIA-HPC-SDK \
+          curl -fsSL https://developer.download.nvidia.com/hpc-sdk/ngbeta/ubuntu/DEB-GPG-KEY-NVIDIA-HPC-SDK \
             | gpg --dearmor \
             | sudo tee /etc/apt/keyrings/nvidia-hpcsdk.gpg > /dev/null
           sudo chmod a+r /etc/apt/keyrings/nvidia-hpcsdk.gpg
 
           # Add the HPC SDK apt repository and install the requested version
-          echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/nvidia-hpcsdk.gpg] https://developer.download.nvidia.com/hpc-sdk/ubuntu/amd64 /" \
+          echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/nvidia-hpcsdk.gpg] https://developer.download.nvidia.com/hpc-sdk/ngbeta/ubuntu/amd64 /" \
             | sudo tee /etc/apt/sources.list.d/nvhpc.list
           sudo apt-get update -y
           sudo apt-get install -y "${nvhpc_pkg}"
 
-          # Expose the compilers to subsequent steps
-          nvhpc_bin=$(ls -d /opt/nvidia/hpc_sdk/Linux_x86_64/*/compilers/bin | tail -n 1)
+          # Expose this SDK's compilers to subsequent steps
+          nvhpc_bin="/opt/nvidia/hpc_sdk/Linux_x86_64/${{ matrix.nvhpc_version }}/compilers/bin"
           echo "${nvhpc_bin}" >> "${GITHUB_PATH}"
 
       - name: Install OpenMPI
@@ -110,7 +112,8 @@ jobs:
           #    c10/util/ApproximateClock.h is taken. However, nvc++'s version
           #    provides neither the `__rdtsc()` it expects, so we map that to
           #    the `__builtin_ia32_rdtsc` provided by nvc++'s LLVM frontend.
-          #  * -Mdetail required to handle pointers to contiguous arrays
+          #  * Beta nvfortran supports Fortran 2018 by default; no standard flag is
+          #    required, and the classic -Mdetail workaround is not used here.
           #  * The Nvidia compiler is currently incompatible with pFUnit so
           #    we don't build or run Fortran unit tests here. See
           #    https://github.com/Cambridge-ICCS/FTorch/pull/648.
@@ -124,7 +127,6 @@ jobs:
             -DFTORCH_BUILD_UNIT_TESTS=FALSE \
             -DFTORCH_BUILD_INTEGRATION_TESTS=TRUE \
             -DCMAKE_PREFIX_PATH="${Torch_DIR}" \
-            -DCMAKE_Fortran_FLAGS="-Mdetail -std=f2018" \
             -DCMAKE_CXX_FLAGS="-D__rdtsc=__builtin_ia32_rdtsc"
           cmake --build .
           cmake --install .
@@ -158,7 +160,6 @@ jobs:
             -DCMAKE_Fortran_COMPILER=nvfortran \
             -DCMAKE_PREFIX_PATH="${FTORCH_INSTALL_DIR};${Torch_DIR}" \
             -DCMAKE_BUILD_TESTS=TRUE \
-            -DCMAKE_CXX_FLAGS="-D__rdtsc=__builtin_ia32_rdtsc" \
-            -DCMAKE_Fortran_FLAGS="-std=f2018"
+            -DCMAKE_CXX_FLAGS="-D__rdtsc=__builtin_ia32_rdtsc"
           cmake --build .
           ctest -V
