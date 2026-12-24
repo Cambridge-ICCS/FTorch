@@ -6,7 +6,7 @@ on:
   # Triggers the workflow on pushes to the "main" branch, i.e., PR merges
   push:
     branches: [ "main" ]
-  
+
   # Triggers the workflow on pushes to open pull requests with changes to this workflow
   pull_request:
     paths:
