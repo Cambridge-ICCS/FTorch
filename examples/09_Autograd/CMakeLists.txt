@@ -63,5 +63,6 @@ if(CMAKE_BUILD_TESTS)
     WORKING_DIRECTORY ${PROJECT_BINARY_DIR})
   set_tests_properties(example_autograd_simplenet_backward_fortran
                        PROPERTIES PASS_REGULAR_EXPRESSION
-                       "SimpleNet Autograd example ran successfully")
+                       "SimpleNet Autograd example ran successfully"
+                       DEPENDS example_autograd_simplenet_backward_python)
 endif()

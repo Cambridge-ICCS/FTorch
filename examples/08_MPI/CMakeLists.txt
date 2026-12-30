@@ -58,6 +58,8 @@ if(CMAKE_BUILD_TESTS)
                   --output_model_file
                   ${PROJECT_BINARY_DIR}/torchscript_simplenet_model_cpu.pt
                   --test)
+  set_tests_properties(
+    example_mpi_pt2ts PROPERTIES DEPENDS example_mpi_simplenet)
 
   # 3. Check the model can be loaded from file and run with MPI in Python and
   #    that its outputs meet expectations
@@ -69,7 +71,8 @@ if(CMAKE_BUILD_TESTS)
     WORKING_DIRECTORY ${PROJECT_BINARY_DIR})
   set_tests_properties(
     example_mpi_mpi_infer_python PROPERTIES PASS_REGULAR_EXPRESSION
-    "MPI Python example ran successfully")
+    "MPI Python example ran successfully"
+    DEPENDS example_mpi_pt2ts)
 
   # 4. Check the model can be loaded from file and run with MPI in Fortran and
   #    that its outputs meet expectations
@@ -82,5 +85,6 @@ if(CMAKE_BUILD_TESTS)
     WORKING_DIRECTORY ${PROJECT_BINARY_DIR})
   set_tests_properties(
     example_mpi_mpi_infer_fortran PROPERTIES PASS_REGULAR_EXPRESSION
-    "MPI Fortran example ran successfully")
+    "MPI Fortran example ran successfully"
+    DEPENDS example_mpi_pt2ts)
 endif()

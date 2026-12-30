@@ -55,6 +55,8 @@ if(CMAKE_BUILD_TESTS)
                   --output_model_file
                   ${PROJECT_BINARY_DIR}/torchscript_multiio_model_cpu.pt
                   --test)
+  set_tests_properties(
+    example_multiio_pt2ts PROPERTIES DEPENDS example_multiio_multiionet)
 
   # 3. Check the model can be loaded from file and run in Python and that its
   #   outputs meet expectations
@@ -64,6 +66,9 @@ if(CMAKE_BUILD_TESTS)
       ${Python_EXECUTABLE} ${PROJECT_SOURCE_DIR}/multiionet_infer_python.py
       --filepath ${PROJECT_BINARY_DIR}
     WORKING_DIRECTORY ${PROJECT_BINARY_DIR})
+  set_tests_properties(
+    example_multiio_multiionet_infer_python
+    PROPERTIES DEPENDS example_multiio_pt2ts)
 
   # 4. Check the model can be loaded from file and run in Fortran and that its
   #   outputs meet expectations
@@ -76,5 +81,6 @@ if(CMAKE_BUILD_TESTS)
     WORKING_DIRECTORY ${PROJECT_BINARY_DIR})
   set_tests_properties(
     example_multiio_multiionet_infer_fortran PROPERTIES PASS_REGULAR_EXPRESSION
-    "MultiIO example ran successfully")
+    "MultiIO example ran successfully"
+    DEPENDS example_multiio_pt2ts)
 endif()

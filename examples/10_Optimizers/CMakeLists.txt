@@ -59,5 +59,6 @@ if(CMAKE_BUILD_TESTS)
     WORKING_DIRECTORY ${PROJECT_BINARY_DIR})
   set_tests_properties(example_optim_plot_and_compare PROPERTIES
                        PASS_REGULAR_EXPRESSION
-                       "SUCCESS: Python and Fortran optimizer results match")
+                       "SUCCESS: Python and Fortran optimizer results match"
+                       DEPENDS "example_optim_pyoptim;example_optim_foptim")
 endif()
