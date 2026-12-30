@@ -45,6 +45,9 @@ For specific details see the [FTorch online documentation](https://cambridge-icc
   `requires_grad=.true.` when differentiating with respect to, or training, the
   model parameters in
   [#684](https://github.com/Cambridge-ICCS/FTorch/pull/684)
+- The steps of each example test now run in order, using the CTest `DEPENDS`
+  property, in
+  [#687](https://github.com/Cambridge-ICCS/FTorch/pull/687)
 
 ### Removed
 
