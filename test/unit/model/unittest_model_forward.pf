@@ -32,6 +32,7 @@ module unittest_model_forward
   @testParameter
   type, extends(AbstractTestParameter) :: TestParametersType
     logical :: requires_grad  ! Value used for the requires_grad argument
+    logical :: use_shift      ! Select the asymmetric cyclic-shift model
   contains
     procedure :: toString
   end type TestParametersType
@@ -55,7 +56,7 @@ contains
   function get_parameters_short() result(params)
     type(TestParametersType), allocatable :: params(:)
     params = [ &
-      TestParametersType(.false.) &
+      TestParametersType(.false., .false.) &
     ]
   end function get_parameters_short
 
@@ -63,8 +64,10 @@ contains
   function get_parameters_requires_grad() result(params)
     type(TestParametersType), allocatable :: params(:)
     params = [ &
-      TestParametersType(.false.), &
-      TestParametersType(.true.) &
+      TestParametersType(.false., .false.), &
+      TestParametersType(.true., .false.), &
+      TestParametersType(.false., .true.), &
+      TestParametersType(.true., .true.) &
     ]
   end function get_parameters_requires_grad
 
@@ -74,8 +77,24 @@ contains
     character(:), allocatable :: string
     character(len=1) :: str
     write(str,"(l1)") this%requires_grad
-    string = str
+    string = "requires_grad=" // str
+    if (this%use_shift) then
+      string = string // ", shift"
+    else
+      string = string // ", scale"
+    end if
   end function toString
+
+  ! Choose the model fixture for the current parameter set
+  function model_filename(use_shift) result(filename)
+    logical, intent(in) :: use_shift
+    character(:), allocatable :: filename
+    if (use_shift) then
+      filename = "../fixtures/shiftnet.pt"
+    else
+      filename = "../fixtures/simplenet.pt"
+    end if
+  end function model_filename
 
   ! Unit test for checking values are propagated correctly through the test model
   @test(testparameters={get_parameters_requires_grad()})
@@ -85,7 +104,6 @@ contains
     implicit none
 
     class(TestCaseType), intent(inout) :: this
-    character(len=256), parameter :: filename = "../fixtures/simplenet.pt"
     type(torch_model) :: model
     type(torch_tensor) :: input_tensors(1), loss_tensors(1), output_tensor
     real(wp), dimension(5), target :: input_array, output_array
@@ -101,14 +119,18 @@ contains
     call torch_tensor_from_array(output_tensor, output_array, torch_kCPU)
 
     ! Load the test model from file
-    call torch_model_load(model, trim(filename), device_type)
+    call torch_model_load(model, model_filename(this%param%use_shift), device_type)
 
     ! Propagate the input tensor through the model
     call torch_model_forward(model, input_tensors, loss_tensors, this%param%requires_grad)
 
     ! Copy the loss values into the output tensor (required when requires_grad=.true.)
     call torch_tensor_to(loss_tensors(1), output_tensor)
-    expected = [0.0_wp, 2.0_wp, 4.0_wp, 6.0_wp, 8.0_wp]
+    if (this%param%use_shift) then
+      expected = [4.0_wp, 0.0_wp, 1.0_wp, 2.0_wp, 3.0_wp]
+    else
+      expected = [0.0_wp, 2.0_wp, 4.0_wp, 6.0_wp, 8.0_wp]
+    end if
     @assertTrue(output_array .allclose. expected)
 
   end subroutine test_forward_value
@@ -121,7 +143,6 @@ contains
     implicit none
 
     class(TestCaseType), intent(inout) :: this
-    character(len=256), parameter :: filename = "../fixtures/simplenet.pt"
     type(torch_model) :: model
     type(torch_tensor) :: input_tensors(1), output_tensors(1)
     integer, parameter :: ndims = 1
@@ -133,7 +154,7 @@ contains
                             device_index)
 
     ! Load the test model from file, with the same requires_grad setting for its parameters
-    call torch_model_load(model, trim(filename), device_type, device_index, &
+    call torch_model_load(model, model_filename(this%param%use_shift), device_type, device_index, &
                           this%param%requires_grad)
 
     ! Propagate the input tensor through the model
@@ -154,12 +175,12 @@ contains
     implicit none
 
     class(TestCaseType), intent(inout) :: this
-    character(len=256), parameter :: filename = "../fixtures/simplenet.pt"
     type(torch_model) :: model
     type(torch_tensor) :: input_tensors(1), output_tensors(1), parameters_tensors(1)
     type(torch_tensor) :: external_gradient, dQdx, dQdW
     real(wp), dimension(5), target :: input_array, gradient_array, dQdx_array
     real(wp), dimension(5,5), target :: dQdW_array
+    real(wp), dimension(5) :: expected_dQdx
     real(wp), dimension(5,5) :: expected
     integer, parameter :: ndims = 1
     integer(int64), parameter :: tensor_shape(ndims) = [5]
@@ -173,7 +194,7 @@ contains
                             device_index)
 
     ! Load the test model from file, with the requires_grad setting for its parameters
-    call torch_model_load(model, trim(filename), device_type, device_index, &
+    call torch_model_load(model, model_filename(this%param%use_shift), device_type, device_index, &
                           this%param%requires_grad)
 
     ! Propagate the input tensor through the model
@@ -185,10 +206,16 @@ contains
     call torch_tensor_backward(output_tensors(1), external_gradient)
 
     ! Check the gradient with respect to the input:
-    !   Q(x) = W x with W = 2I => g^T dQ/dx = W^T g = 2g
+    !   Q(x) = W x => the vector-Jacobian product is W^T g
     call torch_tensor_from_array(dQdx, dQdx_array, device_type)
     call torch_tensor_get_gradient(dQdx, input_tensors(1))
-    @assertTrue(dQdx_array .allclose. 2.0_wp * gradient_array)
+    if (this%param%use_shift) then
+      ! The transpose shifts in the opposite direction to the forward model.
+      expected_dQdx = [-2.0_wp, 3.0_wp, -4.0_wp, 5.0_wp, 1.0_wp]
+    else
+      expected_dQdx = 2.0_wp * gradient_array
+    end if
+    @assertTrue(dQdx_array .allclose. expected_dQdx)
 
     ! Check the gradient with respect to the weights, if they require gradients:
     !   Q(W) = W x => g^T dQ/dW = g x^T
