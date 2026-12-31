@@ -7,6 +7,10 @@ The `unit` subdirectory contains unit tests written using
 compile these, you will need to first install pFUnit and then pass its install
 directory to the `CMAKE_PREFIX_PATH` when building FTorch.
 
+The model-forward suite tests both a scaled identity and a cyclic shift, so
+that an incorrect transpose in input-gradient propagation cannot pass merely
+because the weight matrix is symmetric.
+
 Note that the unit tests are currently only available on Unix based systems, not Windows.
 
 
